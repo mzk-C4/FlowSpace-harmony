@@ -52,6 +52,27 @@ test('subtree delete, sibling insertion and cycle rejection are atomic', () => {
   s.undo(); assert.equal(s.document.nodes.length, 4);
 });
 
+test('web backup presentation metadata survives native restore, subtree deletion and undo', () => {
+  const base = new DocumentSession(createDocument());
+  const left = base.addNode(base.document.rootId, '第一个分支');
+  const right = base.addNode(base.document.rootId, '第二个分支');
+  const doc = cloneDocument(base.document);
+  doc.placement = 'free';
+  doc.positions = { [left]: { x: -20, y: 50 }, [right]: { x: 100, y: 90 } };
+  doc.links = [{ from: left, to: right, label: '对比' }];
+
+  const restored = exportService.parseBackup(exportService.serialize(doc));
+  assert.deepEqual(restored.positions, doc.positions);
+  assert.deepEqual(restored.links, doc.links);
+  const session = new DocumentSession(restored);
+  session.removeNode(left);
+  assert.deepEqual(session.document.positions, { [right]: doc.positions[right] });
+  assert.deepEqual(session.document.links, []);
+  session.undo();
+  assert.deepEqual(session.document.positions, doc.positions);
+  assert.deepEqual(session.document.links, doc.links);
+});
+
 test('reject ninth level and 501st node without changing document', () => {
   const s = new DocumentSession(createDocument());
   let parent = s.document.rootId;

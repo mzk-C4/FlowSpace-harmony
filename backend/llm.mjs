@@ -1,4 +1,4 @@
-import { GatewayError, subtreeIds, validateCandidate } from './validation.mjs';
+import { GatewayError, restorePlacement, subtreeIds, validateCandidate } from './validation.mjs';
 
 import { preserveNodeStudy } from './node-study.mjs';
 
@@ -101,7 +101,8 @@ export function assembleCandidate(output, request) {
   }
   const base = request.document;
   if (request.mode === 'create') {
-    return validateCandidate({ document: outlineDocument(output, base), summary: output.summary }, request);
+    const candidate = { document: outlineDocument(output, base), summary: output.summary };
+    return validateCandidate(restorePlacement(candidate, base), request);
   }
   const scopeRoot = request.scopeNodeId;
   const scope = subtreeIds(base, scopeRoot);
@@ -146,7 +147,7 @@ export function assembleCandidate(output, request) {
     existing.has(node.id) && fields.every(key => existing.get(node.id)[key] === node[key]))) {
     throw new GatewayError('INVALID_MODEL_OUTPUT', '没有实际修改，请执行当前指令', 502);
   }
-  return validateCandidate({ document, summary: output.summary }, request);
+  return validateCandidate(restorePlacement({ document, summary: output.summary }, base), request);
 }
 
 export async function callModel(config, messages, signal, onProgress, mode) {

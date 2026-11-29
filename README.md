@@ -8,6 +8,8 @@
 
 直接打开 [四页预览](docs/preview/index.html) 也可以离线编辑《信号与系统》示例和导入、导出备份。文件页与网关网页各自保存导图，可以用 JSON 备份在两边恢复。[网页操作说明](docs/preview/README.md)
 
+编辑器支持 2D/3D 视图，网页可自由摆放节点并查看跨分支关系示例。节点学习详情可保存说明、链接和代码，也可通过网关生成分步讲解。[画布说明](docs/preview/README.md) · [节点学习详情](docs/implementation/node-learning-result.md)
+
 ### 在电脑上用自己的模型
 
 需要 Node.js 24+。在仓库根目录运行下面的命令，已有 `backend/.env` 时直接使用自己的配置。
