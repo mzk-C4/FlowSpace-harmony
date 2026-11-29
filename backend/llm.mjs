@@ -150,13 +150,15 @@ export function assembleCandidate(output, request) {
   return validateCandidate(restorePlacement({ document, summary: output.summary }, base), request);
 }
 
-export async function callModel(config, messages, signal, onProgress, mode) {
+export async function callModel(config, messages, signal, onProgress, mode, responseFormat) {
   let response;
   try {
     const headers = { 'Content-Type': 'application/json', Accept: 'text/event-stream' };
     if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
     const payload = { model: config.model, stream: true, messages, temperature: 0.2, max_tokens: 12000 };
-    if (config.constrainOutput) payload.response_format = mode === 'create' ? { type: 'json_object' } : structuredResult;
+    if (config.constrainOutput) {
+      payload.response_format = responseFormat ?? (mode === 'create' ? { type: 'json_object' } : structuredResult);
+    }
     response = await fetch(config.endpoint, {
       method: 'POST', signal, headers,
       body: JSON.stringify(payload)

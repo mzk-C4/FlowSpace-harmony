@@ -31,6 +31,23 @@ test('unconfigured gateway returns an explicit 503 without any scripted fallback
 test('real gateway invokes controlled model and binds arbitrary-topic script to exact node/revision',async t=>{
  const app=await setup(t,(_req,res)=>send(res,sample()));const res=await post(app.url),out=await res.json();assert.equal(res.status,200);assert.equal(out.script.title,'复利增长');
  for(const k of ['requestId','documentId','nodeId','baseRevision'])assert.equal(out[k],request()[k]);assert.equal(app.calls(),1);assert.equal(app.seen[0].stream,true);assert.match(app.seen[0].messages[1].content,/复利/);
+ assert.equal(app.seen[0].response_format, undefined);
+});
+test('local model receives the lesson schema and a short default brief for a node without instructions', async t => {
+ const app = await setup(t, (_req, res) => send(res, sample()), { constrainOutput: true });
+ const response = await post(app.url, { ...request(), topic: '卷积', instruction: '', context: '' });
+ assert.equal(response.status, 200);
+ const payload = app.seen[0];
+ assert.match(JSON.parse(payload.messages[1].content).instruction, /小例子/);
+ const format = payload.response_format;
+ assert.equal(format.type, 'json_schema');
+ assert.equal(format.json_schema.name, 'flowspace_lesson');
+ const schema = format.json_schema.schema;
+ assert.deepEqual(schema.properties.sourceUrl.enum, ['']);
+ assert.deepEqual(schema.properties.kind.enum, ['array', 'stack', 'flow', 'compare']);
+ assert.equal(schema.properties.steps.minItems, 2);
+ assert.equal(schema.properties.steps.maxItems, 4);
+ assert.ok(schema.properties.steps.items.required.includes('codeLine'));
 });
 test('invalid indices or invented sources are repaired once; repeated invalid output fails',async t=>{
  const app=await setup(t,(_req,res,_payload,n)=>{const s=sample();if(n===1){s.sourceUrl='https://invented.example.com';s.sourceTitle='捏造来源'}send(res,s)});
