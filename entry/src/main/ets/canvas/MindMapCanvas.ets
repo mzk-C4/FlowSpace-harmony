@@ -85,6 +85,7 @@ export struct MindMapCanvas {
   @Param document: MindMapDocument = createDocument();
   @Param selectedNodeId: string = '';
   @Param fitSignal: number = 0;
+  @Param focusSignal: number = 0;
   @Param zoomSignal: number = 0;
   @Param appearance: string = 'system';
   @Param viewMode: string = '2d';
@@ -228,7 +229,7 @@ export struct MindMapCanvas {
     if (this.currentDocumentId !== this.document.documentId) {
       this.resetRotation();
       this.needsFit = true;
-      this.fit();
+      this.fit(true);
     }
     this.currentDocumentId = this.document.documentId;
     this.paint();
@@ -252,6 +253,9 @@ export struct MindMapCanvas {
   @Monitor('fitSignal')
   requestFit(): void { this.fit(); this.paint(); }
 
+  @Monitor('focusSignal')
+  requestNodeFocus(): void { this.focusNode(this.selectedNodeId); this.paint(); }
+
   @Monitor('zoomSignal')
   requestZoom(): void {
     this.setZoom(this.zoom * (this.zoomSignal > this.previousZoomSignal ? 1.2 : 1 / 1.2));
@@ -259,14 +263,38 @@ export struct MindMapCanvas {
   }
   private previousZoomSignal: number = 0;
 
-  private fit(): void {
+  private fit(preferReadable: boolean = false): void {
     if (this.viewportWidth <= 0 || this.viewportHeight <= 0) { return; }
     const bounds: ProjectedBounds = this.viewMode === '3d' ?
       this.projectedBounds() : { minX: 0, minY: 0, width: this.scene.width, height: this.scene.height };
-    this.zoom = Math.max(0.000001, Math.min(1.25, Math.min(this.viewportWidth / bounds.width,
+    const fullZoom: number = Math.max(0.000001, Math.min(1.25, Math.min(this.viewportWidth / bounds.width,
       this.viewportHeight / bounds.height) * 0.92));
+    if (preferReadable && this.viewMode === '2d' && fullZoom < 0.55 && this.nodeIndex.has(this.document.rootId)) {
+      this.focusNode(this.document.rootId, this.document.layout === 'right');
+      return;
+    }
+    this.zoom = fullZoom;
     this.panX = (this.viewportWidth - bounds.width * this.zoom) / 2 - bounds.minX * this.zoom;
     this.panY = (this.viewportHeight - bounds.height * this.zoom) / 2 - bounds.minY * this.zoom;
+    this.needsFit = false;
+    this.onZoom(Math.round(this.zoom * 1000) / 10);
+  }
+
+  private focusNode(nodeId: string, nearLeft: boolean = false): void {
+    if (this.viewportWidth <= 0 || this.viewportHeight <= 0) { return; }
+    const node: CanvasNode | undefined = this.nodeIndex.get(nodeId) ?? this.nodeIndex.get(this.document.rootId);
+    if (node === undefined) { this.fit(); return; }
+    const projected: ProjectedNode | undefined = this.viewMode === '3d' ? this.projectNode(node) : undefined;
+    const width: number = projected?.width ?? node.width;
+    const height: number = projected?.height ?? node.height;
+    const centerX: number = projected?.x ?? (node.x + node.width / 2);
+    const centerY: number = projected?.y ?? (node.y + node.height / 2);
+    this.zoom = Math.min(1, Math.max(1, this.viewportWidth - 28) / width,
+      Math.max(1, this.viewportHeight - 28) / height);
+    const anchorX: number = nearLeft ? Math.max(this.viewportWidth * 0.32, width * this.zoom / 2 + 14) :
+      this.viewportWidth / 2;
+    this.panX = anchorX - centerX * this.zoom;
+    this.panY = this.viewportHeight / 2 - centerY * this.zoom;
     this.needsFit = false;
     this.onZoom(Math.round(this.zoom * 1000) / 10);
   }
@@ -279,7 +307,7 @@ export struct MindMapCanvas {
     this.viewportWidth = width;
     this.viewportHeight = height;
     if (!this.ready) return;
-    if (this.needsFit || oldWidth <= 0 || oldHeight <= 0) this.fit();
+    if (this.needsFit || oldWidth <= 0 || oldHeight <= 0) this.fit(true);
     else {
       this.panX += (width - oldWidth) / 2;
       this.panY += (height - oldHeight) / 2;
@@ -603,7 +631,7 @@ export struct MindMapCanvas {
         this.rebuildScene();
         this.currentDocumentId = this.document.documentId;
         this.updateViewport(this.context.width, this.context.height);
-        if (this.needsFit) this.fit();
+        if (this.needsFit) this.fit(true);
         this.paint();
       })
       .onAreaChange((_old: Area, area: Area) => {

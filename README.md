@@ -37,7 +37,9 @@ llama-server --model "./Qwen3-4B-Instruct-2507-Q4_K_M.gguf" --alias Qwen3-4B-Ins
 npm run start:local -- Qwen3-4B-Instruct-2507
 ```
 
-两条命令在不同终端运行。浏览器打开 [本机模型工作页](http://127.0.0.1:18797/)。模拟器可通过 `hdc -t <模拟器地址> rport tcp:8787 tcp:18797` 使用同一网关，应用后端地址填 `http://127.0.0.1:8787`。本机模式使用两个回环端口，供应商配置通过 `npm start` 加载。
+两条命令在不同终端运行。浏览器打开 [本机模型工作页](http://127.0.0.1:18797/)。本地鸿蒙模拟器在「个人 → AI 服务」填 `http://10.0.2.2:18797`，保存后可测试连接。USB 真机使用授权设备的端口映射。供应商配置通过 `npm start` 加载。[华为模拟器联网说明](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V13/ide-emulator-access-network-V13/) · [真机步骤](docs/implementation/phone-testing.md)
+
+手机端首页的「粘贴」可把剪贴板里的文字追加到草稿，直接进入长文模式。打开较大的 2D 导图时，画布先把中心节点显示在可读比例。用「适应画布」查看全图，或在「更多」中选择「聚焦选中节点」。
 
 ### 在电脑上预览原生页面
 
@@ -85,4 +87,6 @@ npm test
 npm run test:phone-scripts
 ```
 
-专项手机脚本回归需要本机 SDK 和先前构建的 unsigned HAP。当前提交的原生截图来自 API 24 SDK Previewer。实体机签名安装、手机键盘触控、真实供应商生成和设备上导出由接机验收记录。[架构与本轮验收](docs/架构与验收.md) · [AI 协议](backend/README.md) · [AI 联调记录](docs/implementation/ai-connection.md) · [模块接口](docs/implementation/CONTRACT.md) · [视频来源](docs/implementation/videos.md) · [资料与许可](docs/implementation/resources.md)
+启动真实模型网关后运行 `npm run check:ai -- 18797`。它会对中文指令、长文中的数值和条件、整图与分支修改、算式及讲解步骤逐项评分，并将结果写入 `artifacts/ai-quality/`。参数为本机网关端口。
+
+专项手机脚本回归需要本机 SDK 和先前构建的 unsigned HAP。API 24 模拟器已验证真实模型生成、保存与 JSON 导出恢复。实体机签名安装、软键盘和触控体验待接机验证。[架构与本轮验收](docs/架构与验收.md) · [AI 协议](backend/README.md) · [AI 联调记录](docs/implementation/ai-connection.md) · [模块接口](docs/implementation/CONTRACT.md) · [视频来源](docs/implementation/videos.md) · [资料与许可](docs/implementation/resources.md)

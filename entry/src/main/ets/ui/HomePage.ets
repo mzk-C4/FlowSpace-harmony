@@ -1,3 +1,4 @@
+import { pasteboard } from '@kit.BasicServicesKit';
 import { appSymbol, brandMark } from './Controls';
 import { DocumentSummary, LearningResource } from '../domain/MindMap';
 import { VIDEO_CATEGORIES, VIDEO_RESOURCES, VIDEO_VERIFICATION, VideoVerification, findVideos } from '../data/VideoCatalog';
@@ -8,9 +9,9 @@ interface HomeExample {
 }
 
 const HOME_EXAMPLES: HomeExample[] = [
-  { title: '期末复习', instruction: '帮我整理信号与系统期末复习思维导图，分为信号分类、线性时不变系统、卷积、傅里叶变换、拉普拉斯变换和采样。每部分列出核心概念、关键公式与常见易错点。' },
-  { title: '算法梳理', instruction: '为算法与数据结构建立思维导图，包含数组与链表、树与图、排序、搜索、贪心和动态规划。对每类给出适用场景、时间复杂度与一个典型例题。' },
-  { title: '项目拆解', instruction: '把智能温控系统课程设计拆解成思维导图，包含需求分析、温度传感器、信号采集、PID控制、执行器、软件模块、测试与答辩材料。' }
+  { title: '期末复习', instruction: '为信号与系统做一张复习导图。一级分支为信号分类、线性时不变系统、卷积、傅里叶变换、拉普拉斯变换和采样。每个一级分支最多两个子节点，全图最多三层。把关键公式及适用条件、易错点放进简短备注。' },
+  { title: '算法梳理', instruction: '为算法与数据结构做一张导图，一级为数组与链表、树与图、排序、搜索、贪心和动态规划。每个分支最多两个子节点，全图最多三层。用简短备注写一个适用场景和复杂度的适用条件。' },
+  { title: '项目拆解', instruction: '把智能温控系统课程设计整理成导图。一级为需求、软硬件设计、控制逻辑、测试和答辩。每个分支列出最多两项可交付成果，全图最多三层。验收依据放进备注。' }
 ];
 
 class HomeVideoSource implements IDataSource {
@@ -52,6 +53,8 @@ export struct HomePage {
   @Event onOpenResource: (resource: LearningResource) => void = (_resource: LearningResource): void => {};
   @Event onOpenExample: () => void = () => {};
   @Local longText: boolean = false;
+  @Local pasting: boolean = false;
+  @Local pasteError: string = '';
   @Local category: string = '全部';
   @Local expandedVideoId: string = '';
   private videoSource: HomeVideoSource = new HomeVideoSource();
@@ -89,6 +92,33 @@ export struct HomePage {
 
   private overLimit(): number {
     return this.draft.length > 20000 ? this.draft.length - 20000 : 0;
+  }
+
+  private updateDraft(text: string): void {
+    this.pasteError = '';
+    this.onDraftChange(text);
+  }
+
+  private async pasteDraft(): Promise<void> {
+    if (this.busy || this.pasting) { return; }
+    const original: string = this.draft;
+    this.pasting = true;
+    this.pasteError = '';
+    try {
+      const data: pasteboard.PasteData = await pasteboard.getSystemPasteboard().getData();
+      if (this.busy || original !== this.draft) { return; }
+      const text: string = data.getPrimaryText();
+      if (!text || text.trim().length === 0) {
+        this.pasteError = '剪贴板里没有文字。';
+        return;
+      }
+      this.longText = true;
+      this.updateDraft(original.length > 0 ? original + '\n\n' + text : text);
+    } catch (_) {
+      this.pasteError = '粘贴未完成，请复制文字后再试。';
+    } finally {
+      this.pasting = false;
+    }
   }
 
   private generate(): void {
@@ -170,23 +200,36 @@ export struct HomePage {
   @Builder
   private composer() {
     Column({ space: 12 }) {
-      Row({ space: 3 }) {
-        this.inputMode('主题', false)
-        this.inputMode('长文', true)
-      }.width('100%').padding(3).borderRadius(13).backgroundColor($r('app.color.fs_group'))
+      Row({ space: 8 }) {
+        Row({ space: 3 }) {
+          this.inputMode('主题', false)
+          this.inputMode('长文', true)
+        }.layoutWeight(1).padding(3).borderRadius(13).backgroundColor($r('app.color.fs_group'))
+        PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Normal })
+          .height(44).borderRadius(12).padding({ left: 10, right: 10 }).fontSize(14)
+          .backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent')).iconColor($r('app.color.fs_accent'))
+          .enabled(!this.busy && !this.pasting).id('home-paste')
+          .onClick((_event: ClickEvent, result: PasteButtonOnClickResult) => {
+            if (result === PasteButtonOnClickResult.SUCCESS) { this.pasteDraft(); }
+            else { this.pasteError = '粘贴未完成，请再试一次。'; }
+          })
+      }.width('100%')
       TextArea({ text: this.draft, placeholder: this.longText ? '粘贴课堂笔记、文章或会议记录…' : '想整理什么？例如，信号与系统的复习提纲。' })
         .width('100%').height(this.longText ? 180 : 104).padding({ top: 12, left: 6, right: 6, bottom: 6 })
         .fontSize(17).fontColor($r('app.color.fs_text')).placeholderColor($r('app.color.fs_muted'))
         .backgroundColor($r('app.color.fs_surface')).enabled(!this.busy)
         .accessibilityText('输入主题或长文，最多两万字').id('home-input')
-        .onChange((value: string) => this.onDraftChange(value))
+        .onChange((value: string) => this.updateDraft(value))
+      if (this.pasteError) {
+        Text(this.pasteError).fontSize(14).fontColor($r('app.color.fs_danger')).width('100%').id('home-paste-error')
+      }
       if (this.draft.length > 0) {
         Row() {
           Text(this.overLimit() > 0 ? this.draft.length + ' / 20,000 · 超出 ' + this.overLimit() + ' 字' : this.draft.length + ' / 20,000')
             .fontSize(13).fontColor(this.overLimit() > 0 ? $r('app.color.fs_danger') : $r('app.color.fs_muted'))
           Blank()
           Button('清空', { type: ButtonType.Normal }).height(44).fontSize(14).backgroundColor(Color.Transparent)
-            .fontColor($r('app.color.fs_muted')).enabled(!this.busy).onClick(() => this.onDraftChange(''))
+            .fontColor($r('app.color.fs_muted')).enabled(!this.busy).onClick(() => this.updateDraft(''))
         }.width('100%')
       }
       if (this.overLimit() > 0) {
@@ -216,7 +259,7 @@ export struct HomePage {
         ForEach(HOME_EXAMPLES, (example: HomeExample) => {
           Button(example.title, { type: ButtonType.Normal }).layoutWeight(1).constraintSize({ minHeight: 44 })
             .fontSize(14).borderRadius(13).fontColor($r('app.color.fs_accent')).backgroundColor($r('app.color.fs_soft'))
-            .enabled(!this.busy).onClick(() => { this.onDraftChange(example.instruction); this.longText = false; })
+            .enabled(!this.busy).onClick(() => { this.updateDraft(example.instruction); this.longText = false; })
         }, (example: HomeExample) => example.title)
       }.width('100%')
     }.width('100%').alignItems(HorizontalAlign.Start)

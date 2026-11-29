@@ -149,7 +149,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "signal",
       "order": 0,
       "text": "连续与离散",
-      "note": "",
+      "note": "连续时间信号 x(t) 的时间变量可以取实数。离散时间信号 x[n] 以整数 n 为索引。时间离散与幅度量化是两个属性。",
       "collapsed": false
     },
     {
@@ -157,7 +157,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "signal",
       "order": 1,
       "text": "周期与非周期",
-      "note": "",
+      "note": "离散时间信号若存在正整数 N，使所有 n 都满足 x[n+N] = x[n]，就具有周期。例 cos(πn/2) 的基本周期为 4。",
       "collapsed": false
     },
     {
@@ -165,7 +165,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "system",
       "order": 0,
       "text": "线性",
-      "note": "",
+      "note": "线性系统满足叠加与齐次。对任意输入 x₁、x₂ 和常数 a、b，有 T{a x₁ + b x₂} = a T{x₁} + b T{x₂}。",
       "collapsed": false
     },
     {
@@ -173,7 +173,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "system",
       "order": 1,
       "text": "时不变",
-      "note": "",
+      "note": "时不变系统的输入延迟 n₀ 时，输出同样延迟 n₀。对比 y[n] = 2x[n] 与 y[n] = n x[n]，前者时不变，后者时变。",
       "collapsed": false
     },
     {
@@ -181,7 +181,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "transform",
       "order": 0,
       "text": "傅里叶变换",
-      "note": "",
+      "note": "傅里叶变换给出信号的频域表示。连续时间处理中，角频率 ω = 2πf，ω 的单位为 rad/s，f 的单位为 Hz。",
       "collapsed": false
     },
     {
@@ -189,7 +189,7 @@ const NATIVE_EXAMPLE = {
       "parentId": "transform",
       "order": 1,
       "text": "采样",
-      "note": "",
+      "note": "对最高频率为 B Hz 的带限信号，均匀采样频率高于 2B 时，可在理想条件下重建。例 B = 3 kHz 时可选 8 kHz。采样频率过低时，不同频率成分可能混叠。",
       "collapsed": false
     }
   ],
@@ -1184,8 +1184,8 @@ const RING = {
     id: 'ring',
     kind: 'array',
     title: '环形数组',
-    summary: '数组长度固定为 6，start 指向队头，end 指向下一个可写位置。用 size 区分空和满，跨越边界时取模回绕。',
-    invariant: '0 ≤ size ≤ 6；end = (start + size) % 6。固定容量、尚未满时，两端操作为 O(1)。',
+    summary: '数组长度固定为 6。提交后，非空时 start 指向逻辑队头，未满时 end 表示下一个可写位置。空和满都可能有 start = end，由 size 区分。',
+    invariant: '在一次操作完成后，0 ≤ size ≤ 6，end = (start + size) % 6。向未满的环形数组两端插入为 O(1)。',
     sourceTitle: 'cppreference · std::deque（标准双端队列接口参考）',
     sourceUrl: 'https://en.cppreference.com/w/cpp/container/deque.html',
     code: [
@@ -1237,7 +1237,7 @@ const RING = {
         },
         {
             title: 'start 向前移动并回绕',
-            explanation: '在索引 0 的前一个位置是索引 5。先加容量再取模，避免 C++ 中负数余数导致负索引。',
+            explanation: '在索引 0 的前一个位置是索引 5。先加容量再取模，避免 C++ 的负余数。插入尚在进行，end 等待 size 更新后计算。',
             operation: 'start: 0 → (0 + 6 - 1) % 6 = 5',
             cells: [
                 '4',
@@ -1249,12 +1249,12 @@ const RING = {
             ],
             active: 5,
             start: 5,
-            end: 3,
+            end: -1,
             codeLine: 4
         },
         {
             title: '在索引 5 写入 5',
-            explanation: '把 5 写在新的队头位置。此时正在操作中，还未更新 size；物理位置回到末端，逻辑上却在 4 的前面。',
+            explanation: '把 5 写在新的队头位置。物理位置回到末端，逻辑上排在 4 的前面。下一步更新 size 后，队列才恢复到一致状态。',
             operation: 'a[5] = 5',
             cells: [
                 '4',
@@ -1266,7 +1266,7 @@ const RING = {
             ],
             active: 5,
             start: 5,
-            end: 3,
+            end: -1,
             codeLine: 5
         },
         {
@@ -1288,7 +1288,7 @@ const RING = {
         },
         {
             title: '读懂指针与复杂度',
-            explanation: 'start 是已有队头，end 是下一个空位，并不指向最后一个元素。插入只更新常数个位置，不搬动已有元素。这里的实现是教学用固定数组，不是 std::deque 的内部实现。',
+            explanation: '此时未满，end 指向下一个空位。在队头插入只更新常数个位置，原有元素保留原位置。示例使用教学用的固定容量数组。',
             operation: 'addFirst(5) 完成；start = 5，end = 3',
             cells: [
                 '4',

@@ -147,12 +147,16 @@ test('actual setZoom() keeps map-space viewport center invariant and emits displ
   }
 });
 
-test('document refresh retains viewport for same document and fits when switching documents',()=>{
+test('document refresh retains viewport for the same map and opens a large new map at readable zoom',()=>{
   const c=controller(document(200)); c.currentDocumentId=c.document.documentId;
   c.panX=123; c.panY=-84; const zoom=c.zoom; c.refreshDocument();
   assert.equal(c.panX,123); assert.equal(c.panY,-84); assert.equal(c.zoom,zoom);
-  c.document=document(500,'down'); c.refreshDocument(); assertFits(c);
+  c.document=document(500,'down'); c.refreshDocument();
+  assert.ok(c.zoom >= 0.75);
+  const root=c.nodeIndex.get(c.document.rootId);
+  assert.equal(Math.round(c.panY + (root.y + root.height / 2) * c.zoom), Math.round(c.viewportHeight / 2));
   assert.equal(c.currentDocumentId,c.document.documentId);
+  c.requestFit(); assertFits(c);
 });
 
 test('maximum legal 500-node long-label star fits completely in compact phone viewport',()=>{
@@ -175,10 +179,15 @@ test('viewport repeats retain 50% zoom and resize keeps world-space center witho
   assert.deepEqual({w:c.viewportWidth,h:c.viewportHeight,x:c.panX,y:c.panY},actual);
 });
 
-test('first usable viewport fits once and explicit fit still restores complete scene',()=>{
+test('first usable phone viewport opens on the root and can focus a branch or show the complete scene',()=>{
   const c=new MindMapCanvas(); c.document=document(500,'down'); c.rebuildScene(); c.paint=()=>{};
   c.updateViewport(320,360); assert.equal(c.needsFit,true);
-  c.ready=true; c.updateViewport(320,361); assert.equal(c.needsFit,false); assertFits(c);
+  c.ready=true; c.updateViewport(320,361); assert.equal(c.needsFit,false);
+  assert.ok(c.zoom >= 0.75);
+  c.selectedNodeId=c.scene.nodes.at(-1).id;
+  c.requestNodeFocus();
+  const node=c.nodeIndex.get(c.selectedNodeId);
+  assert.ok(Math.abs(c.panX + (node.x + node.width / 2) * c.zoom - 160) < 1e-6);
   c.setZoom(0.5); c.panX=-200; c.requestFit(); assertFits(c);
 });
 

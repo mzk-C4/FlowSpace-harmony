@@ -25,7 +25,6 @@ export struct DIYPage {
   @Param canApply: boolean = false;
   @Param revisionScope: string = '';
   @Param appearance: string = 'system';
-  @Param generatedFit: number = 0;
   @Param errorMessage: string = '';
   @Param reduceMotion: boolean = false;
   @Event onSelect: (id: string) => void = () => {};
@@ -44,6 +43,7 @@ export struct DIYPage {
   @Local instruction: string = '';
   @Local parentId: string = '';
   @Local fitSignal: number = 0;
+  @Local focusSignal: number = 0;
   @Local zoomSignal: number = 0;
   @Local zoomPercent: number = 100;
   @Local canvasMode: string = '2d';
@@ -222,6 +222,8 @@ export struct DIYPage {
         .padding({ top: 6, bottom: 4 })
       this.menuRow($r('sys.symbol.book_pages'), '节点资料 · 链接、代码与动态讲解', this.editable() && !this.busy,
         () => { this.sheetOpen = false; this.onOpenLearning(this.node().id); })
+      this.menuRow($r('sys.symbol.scope'), '聚焦选中节点', true,
+        () => { this.sheetOpen = false; this.focusSignal++; })
       this.menuRow($r('sys.symbol.plus_circle'), '添加同级节点', this.editable() && this.node().id !== this.document.rootId,
         () => this.openEditor('addSibling'))
       this.menuRow($r('sys.symbol.chevron_down'), this.node().collapsed ? '展开分支' : '折叠分支',
@@ -443,7 +445,7 @@ export struct DIYPage {
       Divider().color($r('app.color.fs_border')).strokeWidth(0.5)
       this.feedback()
       Stack({ alignContent: Alignment.BottomEnd }) {
-        MindMapCanvas({ document: this.document, selectedNodeId: this.node().id, fitSignal: this.fitSignal + this.generatedFit,
+        MindMapCanvas({ document: this.document, selectedNodeId: this.node().id, fitSignal: this.fitSignal, focusSignal: this.focusSignal,
           appearance: this.appearance, viewMode: this.canvasMode, zoomSignal: this.zoomSignal,
           resetViewSignal: this.resetViewSignal, onSelect: (id: string) => { this.onSelect(id); },
           onToggle: (id: string) => { this.send('toggle', '', '', '', id); },

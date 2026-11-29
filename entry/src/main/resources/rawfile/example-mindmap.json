@@ -45,7 +45,7 @@
         "parentId": "signal",
         "order": 0,
         "text": "连续与离散",
-        "note": "",
+        "note": "连续时间信号 x(t) 的时间变量可以取实数。离散时间信号 x[n] 以整数 n 为索引。时间离散与幅度量化是两个属性。",
         "collapsed": false
       },
       {
@@ -53,7 +53,7 @@
         "parentId": "signal",
         "order": 1,
         "text": "周期与非周期",
-        "note": "",
+        "note": "离散时间信号若存在正整数 N，使所有 n 都满足 x[n+N] = x[n]，就具有周期。例 cos(πn/2) 的基本周期为 4。",
         "collapsed": false
       },
       {
@@ -61,7 +61,7 @@
         "parentId": "system",
         "order": 0,
         "text": "线性",
-        "note": "",
+        "note": "线性系统满足叠加与齐次。对任意输入 x₁、x₂ 和常数 a、b，有 T{a x₁ + b x₂} = a T{x₁} + b T{x₂}。",
         "collapsed": false
       },
       {
@@ -69,7 +69,7 @@
         "parentId": "system",
         "order": 1,
         "text": "时不变",
-        "note": "",
+        "note": "时不变系统的输入延迟 n₀ 时，输出同样延迟 n₀。对比 y[n] = 2x[n] 与 y[n] = n x[n]，前者时不变，后者时变。",
         "collapsed": false
       },
       {
@@ -77,7 +77,7 @@
         "parentId": "transform",
         "order": 0,
         "text": "傅里叶变换",
-        "note": "",
+        "note": "傅里叶变换给出信号的频域表示。连续时间处理中，角频率 ω = 2πf，ω 的单位为 rad/s，f 的单位为 Hz。",
         "collapsed": false
       },
       {
@@ -85,7 +85,7 @@
         "parentId": "transform",
         "order": 1,
         "text": "采样",
-        "note": "",
+        "note": "对最高频率为 B Hz 的带限信号，均匀采样频率高于 2B 时，可在理想条件下重建。例 B = 3 kHz 时可选 8 kHz。采样频率过低时，不同频率成分可能混叠。",
         "collapsed": false
       }
     ],
