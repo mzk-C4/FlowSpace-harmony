@@ -32,7 +32,14 @@ test('native and backend lesson validators agree on real scripts and invalid ind
  }
 });
 test('ring wrap, FIFO, LIFO, source distinction and playback boundaries match the actual teaching scripts',()=>{
- assert.equal(lessonFrame('ring',2).start,5);assert.equal(lessonFrame('ring',3).cells[5],'5');assert.equal(lessonFrame('ring',5).end,3);
+ assert.equal(lessonFrame('ring',2).start,5);
+ assert.equal(lessonFrame('ring',2).end,-1);
+ assert.equal(lessonFrame('ring',3).cells[5],'5');
+ assert.equal(lessonFrame('ring',3).end,-1);
+ const ring=lessonFrame('ring',5);
+ const size=ring.cells.filter(cell=>cell!=='·').length;
+ assert.equal(ring.end,(ring.start+size)%ring.cells.length);
+ assert.equal(ring.end,3);
  assert.deepEqual(lessonFrame('queue',99).cells,['2','3']);assert.deepEqual(lessonFrame('stack',99).cells,['1','2']);
  assert.equal(lessonFrame('ring',-99),VISUAL_LESSONS[0].steps[0]);
  for(const lesson of VISUAL_LESSONS)backendValidate({...lesson,id:'generated'});

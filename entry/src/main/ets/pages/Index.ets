@@ -45,7 +45,6 @@ struct Index {
   @Local loading: boolean = true;
   @Local canUndo: boolean = false;
   @Local canRedo: boolean = false;
-  @Local generatedFit: number = 0;
   @Local changingDocument: boolean = false;
   private session: DocumentSession = new DocumentSession(this.document);
   private pathStack: NavPathStack = new NavPathStack();
@@ -231,7 +230,7 @@ struct Index {
       next.updatedAt = new Date().toISOString();
       next.messages = [this.chatMessage('user', text), this.chatMessage('assistant', result.summary)];
       await documentRepository.save(next);
-      this.useDocument(next); this.saveStatus = '已保存'; this.generatedFit++;
+      this.useDocument(next); this.saveStatus = '已保存';
       this.createdDocumentId = next.documentId;
       this.homeDraft = ''; this.message = ''; this.currentTab = 1;
       this.documents = await documentRepository.list();
@@ -473,7 +472,7 @@ struct Index {
                 candidateSummary: this.candidate !== null ? (this.candidate.summary || '预览生成结果，确认后应用') : '',
                 canApply: this.candidate !== null && this.candidate.baseRevision === this.document.revision,
                 revisionScope: this.revisionScope,
-                appearance: this.settings.themeMode, generatedFit: this.generatedFit, errorMessage: this.message, reduceMotion: this.settings.reduceMotion,
+                appearance: this.settings.themeMode, errorMessage: this.message, reduceMotion: this.settings.reduceMotion,
                 onSelect: (id: string) => { this.selectedNodeId = id; }, onAction: (action: EditorAction) => { return this.action(action); },
                 onGenerate: (text: string) => { this.generate(text); }, onCancel: () => { this.cancelGeneration(); },
                 onApplyCandidate: () => { this.applyCandidate(); }, onDiscardCandidate: () => { this.discardCandidate(); },

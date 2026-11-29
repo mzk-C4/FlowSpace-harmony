@@ -16,7 +16,7 @@ const indexSource = read('entry/src/main/ets/pages/Index.ets');
 const methods = pageSource.slice(0, pageSource.indexOf('  @Builder'))
   .replace(/^import .*;\r?\n/gm, '').replace('@ComponentV2', '').replace('export struct HomePage', 'export class HomePage')
   .replace(/@(Local|Param|Event)\s+/g, '');
-const header = `import {VIDEO_RESOURCES,VIDEO_CATEGORIES,VIDEO_VERIFICATION,findVideos} from '${catalogURL}';\nconst $r = value => value;\nclass Scroller {scrollTo() {}}\n`;
+const header = `import {VIDEO_RESOURCES,VIDEO_CATEGORIES,VIDEO_VERIFICATION,findVideos} from '${catalogURL}';\nconst $r = value => value;\nclass Scroller {scrollTo() {}}\nconst pasteboard = { getSystemPasteboard: () => globalThis.flowSpaceTestPasteboard };\n`;
 const { HomePage, HomeVideoSource } = await import(moduleURL(header + methods + '\n}\nexport { HomeVideoSource };\n'));
 function page() {
   const app = new HomePage(), generated = [], opened = [], focus = [];
@@ -160,11 +160,35 @@ test('home shows its own generation progress, recoverable errors and cancellatio
   assert.match(status, /onClick\(\(\) => this\.onConnectionSettings\(\)\)/);
   const composer = pageSource.slice(pageSource.indexOf('private composer()'), pageSource.indexOf('private examples()'));
   assert.ok(composer.includes('this.generationStatus()'), '状态条需放进输入区');
-  assert.ok(composer.includes('this.onDraftChange(value)'), '输入区需更新外壳草稿');
+  assert.ok(composer.includes('this.updateDraft(value)'), '输入区需更新外壳草稿');
+  assert.ok(pageSource.includes('this.onDraftChange(text)'), '草稿由外壳持有');
   const call = indexSource.slice(indexSource.indexOf('HomePage({'), indexSource.indexOf("}.tabBar(this.tabLabel('首页'"));
   assert.ok(call.includes('draft: this.homeDraft'), '首页需恢复外壳草稿');
   assert.ok(call.includes('generating: this.creating, generationProgress: this.progress, generationError: this.homeError'));
   assert.ok(call.includes('onDismissGenerationFeedback: () => { this.homeError = \'\'; }'), '关闭提示需清理当前状态');
+});
+
+test('paste preserves an existing draft and accepts raw long text without truncation', async () => {
+  const { app, generated } = page();
+  const passage = '原始记录\n' + '字'.repeat(20000);
+  app.draft = '已有的整理要求';
+  app.onDraftChange = text => { app.draft = text; };
+  globalThis.flowSpaceTestPasteboard = { async getData() { return { getPrimaryText: () => passage }; } };
+  try {
+    await app.pasteDraft();
+    assert.equal(app.draft, '已有的整理要求\n\n' + passage);
+    assert.equal(app.longText, true);
+    app.generate();
+    assert.deepEqual(generated, []);
+
+    let finish;
+    globalThis.flowSpaceTestPasteboard.getData = () => new Promise(resolve => { finish = resolve; });
+    const pending = app.pasteDraft();
+    app.draft = '等待期间的输入';
+    finish({ getPrimaryText: () => passage });
+    await pending;
+    assert.equal(app.draft, '等待期间的输入');
+  } finally { delete globalThis.flowSpaceTestPasteboard; }
 });
 
 test('home keeps the 9.1 hierarchy, emphasized generate button and denser recent cards', () => {

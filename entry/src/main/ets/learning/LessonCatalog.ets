@@ -4,8 +4,8 @@ export { VisualLesson, LessonStep } from './LessonScript';
 
 const RING: VisualLesson = {
   id: 'ring', kind: 'array', title: '环形数组',
-  summary: '数组长度固定为 6，start 指向队头，end 指向下一个可写位置。用 size 区分空和满，跨越边界时取模回绕。',
-  invariant: '0 ≤ size ≤ 6；end = (start + size) % 6。固定容量、尚未满时，两端操作为 O(1)。',
+  summary: '数组长度固定为 6。提交后，非空时 start 指向逻辑队头，未满时 end 表示下一个可写位置。空和满都可能有 start = end，由 size 区分。',
+  invariant: '在一次操作完成后，0 ≤ size ≤ 6，end = (start + size) % 6。向未满的环形数组两端插入为 O(1)。',
   sourceTitle: 'cppreference · std::deque（标准双端队列接口参考）',
   sourceUrl: 'https://en.cppreference.com/w/cpp/container/deque.html',
   code: ['static constexpr int N = 6;', 'int a[N] = {4, 2, 3}, start = 0, size = 3;',
@@ -15,10 +15,10 @@ const RING: VisualLesson = {
   steps: [
     { title: '初始：三个元素', explanation: '逻辑顺序为 4、2、3；start = 0，size = 3，因此 end = 3。空槽用 · 表示。', operation: 'end = (0 + 3) % 6 = 3', cells: ['4','2','3','·','·','·'], active: -1, start: 0, end: 3, codeLine: 1 },
     { title: '先检查容量', explanation: 'size 为 3，小于容量 6，可以向队头插入。若已满则返回 false，指针和元素保持不变。', operation: 'size == N ? 3 == 6 → false', cells: ['4','2','3','·','·','·'], active: -1, start: 0, end: 3, codeLine: 3 },
-    { title: 'start 向前移动并回绕', explanation: '在索引 0 的前一个位置是索引 5。先加容量再取模，避免 C++ 中负数余数导致负索引。', operation: 'start: 0 → (0 + 6 - 1) % 6 = 5', cells: ['4','2','3','·','·','·'], active: 5, start: 5, end: 3, codeLine: 4 },
-    { title: '在索引 5 写入 5', explanation: '把 5 写在新的队头位置。此时正在操作中，还未更新 size；物理位置回到末端，逻辑上却在 4 的前面。', operation: 'a[5] = 5', cells: ['4','2','3','·','·','5'], active: 5, start: 5, end: 3, codeLine: 5 },
+    { title: 'start 向前移动并回绕', explanation: '在索引 0 的前一个位置是索引 5。先加容量再取模，避免 C++ 的负余数。插入尚在进行，end 等待 size 更新后计算。', operation: 'start: 0 → (0 + 6 - 1) % 6 = 5', cells: ['4','2','3','·','·','·'], active: 5, start: 5, end: -1, codeLine: 4 },
+    { title: '在索引 5 写入 5', explanation: '把 5 写在新的队头位置。物理位置回到末端，逻辑上排在 4 的前面。下一步更新 size 后，队列才恢复到一致状态。', operation: 'a[5] = 5', cells: ['4','2','3','·','·','5'], active: 5, start: 5, end: -1, codeLine: 5 },
     { title: '提交插入：更新长度', explanation: 'size 增加到 4，逻辑顺序为 5 → 4 → 2 → 3。操作完成后，end = (5 + 4) % 6 = 3。', operation: '++size → 4；逻辑顺序 5 → 4 → 2 → 3', cells: ['4','2','3','·','·','5'], active: 5, start: 5, end: 3, codeLine: 6 },
-    { title: '读懂指针与复杂度', explanation: 'start 是已有队头，end 是下一个空位，并不指向最后一个元素。插入只更新常数个位置，不搬动已有元素。这里的实现是教学用固定数组，不是 std::deque 的内部实现。', operation: 'addFirst(5) 完成；start = 5，end = 3', cells: ['4','2','3','·','·','5'], active: -1, start: 5, end: 3, codeLine: 9 }
+    { title: '读懂指针与复杂度', explanation: '此时未满，end 指向下一个空位。在队头插入只更新常数个位置，原有元素保留原位置。示例使用教学用的固定容量数组。', operation: 'addFirst(5) 完成；start = 5，end = 3', cells: ['4','2','3','·','·','5'], active: -1, start: 5, end: 3, codeLine: 9 }
   ]
 };
 const QUEUE: VisualLesson = {
