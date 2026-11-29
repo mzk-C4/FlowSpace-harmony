@@ -14,6 +14,17 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+export interface MindMapPosition {
+  x: number;
+  y: number;
+}
+
+export interface MindMapLink {
+  from: string;
+  to: string;
+  label: string;
+}
+
 export interface MindMapDocument {
   schemaVersion: number;
   documentId: string;
@@ -26,6 +37,9 @@ export interface MindMapDocument {
   messages: ChatMessage[];
   createdAt: string;
   updatedAt: string;
+  placement?: string;
+  positions?: Record<string, MindMapPosition>;
+  links?: MindMapLink[];
 }
 
 export interface DocumentSummary {

@@ -1,3 +1,4 @@
+import { NodeStudy, decodeStudyNote, encodeStudyNote } from '../learning/NodeLearning';
 import { createDocument, EditorAction, MindMapDocument, MindMapNode, ChatMessage } from '../domain/MindMap';
 import { appSymbol, IconButton } from './Controls';
 import { MindMapCanvas } from '../canvas/MindMapCanvas';
@@ -33,6 +34,7 @@ export struct DIYPage {
   @Event onCancel: () => void = () => {};
   @Event onApplyCandidate: () => void = () => {};
   @Event onDiscardCandidate: () => void = () => {};
+  @Event onOpenLearning: (nodeId: string) => void = () => {};
   @Event onExport: (format: string) => void = () => {};
   @Local sheetOpen: boolean = false;
   @Local panel: string = 'node';
@@ -44,8 +46,11 @@ export struct DIYPage {
   @Local fitSignal: number = 0;
   @Local zoomSignal: number = 0;
   @Local zoomPercent: number = 100;
+  @Local canvasMode: string = '2d';
+  @Local resetViewSignal: number = 0;
   @Local formError: string = '';
   private editingId: string = '';
+  private editingStudy: NodeStudy | null = null;
   private activeDocument: string = '';
   private chatScroll: Scroller = new Scroller();
 
@@ -71,6 +76,13 @@ export struct DIYPage {
       this.document.nodes.find((node: MindMapNode) => node.id === this.document.rootId) || this.document.nodes[0];
   }
 
+  private wholeMap(): boolean { return this.node().id === this.document.rootId; }
+
+  private scopeLabel(): string {
+    if ((this.busy || this.candidateSummary.length > 0) && this.revisionScope) { return this.revisionScope; }
+    return this.wholeMap() ? '整张导图' : '分支 · ' + this.node().text;
+  }
+
   private editable(): boolean { return this.candidateSummary.length === 0; }
 
   private send(kind: string, text: string = '', note: string = '', parent: string = '', nodeId: string = ''): boolean {
@@ -83,6 +95,13 @@ export struct DIYPage {
 
   private openPanel(panel: string): void {
     this.panel = panel; this.formError = ''; this.sheetOpen = true;
+    if (panel === 'chat' && !this.busy && this.editable()) {
+      setTimeout(() => {
+        if (this.sheetOpen && this.panel === 'chat') {
+          try { this.getUIContext().getFocusController().requestFocus('chat-input'); } catch (_) {}
+        }
+      }, 180);
+    }
   }
 
   private openEditor(kind: string): void {
@@ -90,14 +109,25 @@ export struct DIYPage {
     this.editingId = this.node().id;
     this.nodeText = kind === 'edit' ? this.node().text : kind === 'rename' ? this.document.title : '';
     this.nodeNote = kind === 'edit' ? this.node().note : '';
+    this.editingStudy = null;
+    if (kind === 'edit') {
+      try {
+        const parsed = decodeStudyNote(this.node().note);
+        this.nodeNote = parsed.text; this.editingStudy = parsed.study;
+      } catch (_) { /* 损坏的旧区块仍可通过原始备注人工修复。 */ }
+    }
     this.parentId = this.node().parentId;
     this.openPanel('node');
   }
 
   private submitEditor(): void {
     if (this.nodeText.trim().length === 0) { this.formError = '请先填写内容。'; return; }
-    if (this.send(this.editKind, this.nodeText.trim(), this.nodeNote.trim(), '', this.editingId)) this.sheetOpen = false;
-    else this.formError = '修改未应用，请检查错误提示后重试。输入已保留。';
+    try {
+      const note: string = this.editKind === 'edit' && this.editingStudy !== null ?
+        encodeStudyNote(this.nodeNote.trim(), this.editingStudy) : this.nodeNote.trim();
+      if (this.send(this.editKind, this.nodeText.trim(), note, '', this.editingId)) this.sheetOpen = false;
+      else this.formError = '修改未应用，请检查错误提示后重试。输入已保留。';
+    } catch (error) { this.formError = (error as Error).message; }
   }
 
   private remove(): void {
@@ -190,6 +220,8 @@ export struct DIYPage {
       this.heading('导图工具')
       Text(this.node().text).width('100%').fontSize(14).maxLines(2).fontColor($r('app.color.fs_muted'))
         .padding({ top: 6, bottom: 4 })
+      this.menuRow($r('sys.symbol.book_pages'), '节点资料 · 链接、代码与动态讲解', this.editable() && !this.busy,
+        () => { this.sheetOpen = false; this.onOpenLearning(this.node().id); })
       this.menuRow($r('sys.symbol.plus_circle'), '添加同级节点', this.editable() && this.node().id !== this.document.rootId,
         () => this.openEditor('addSibling'))
       this.menuRow($r('sys.symbol.chevron_down'), this.node().collapsed ? '展开分支' : '折叠分支',
@@ -234,22 +266,26 @@ export struct DIYPage {
   @Builder
   chatSheet() {
     Column({ space: 8 }) {
-      this.heading('继续整理')
-      Row({ space: 6 }) {
-        Text(this.busy && this.revisionScope ? this.revisionScope :
-          this.node().id === this.document.rootId ? '整张导图' : '选中分支 · ' + this.node().text)
-          .fontColor($r('app.color.fs_accent')).fontSize(14).layoutWeight(1).maxLines(2)
-        if (!this.busy && this.node().id !== this.document.rootId) {
-          Button('改为整图', { type: ButtonType.Normal }).height(44).fontSize(14)
-            .backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent')).borderRadius(12)
+      this.heading('自然语言生成与修改')
+      Row({ space: 8 }) {
+        Column({ space: 2 }) {
+          Text('修改范围').fontSize(11).fontColor($r('app.color.fs_muted'))
+          Text(this.scopeLabel()).fontColor($r('app.color.fs_accent')).fontSize(14).fontWeight(FontWeight.Medium)
+            .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        if (!this.busy && this.editable() && !this.wholeMap()) {
+          Button('改为整图', { type: ButtonType.Normal }).height(44).fontSize(13).padding({ left: 12, right: 12 })
+            .backgroundColor($r('app.color.fs_surface')).fontColor($r('app.color.fs_accent')).borderRadius(20)
             .onClick(() => { this.onSelect(''); })
         }
-      }.width('100%')
+      }.width('100%').padding({ left: 12, right: 10, top: 8, bottom: 8 })
+        .borderRadius(14).backgroundColor($r('app.color.fs_soft'))
       Scroll(this.chatScroll) {
         Column({ space: 10 }) {
           if (this.document.messages.length === 0) {
             Text('生成后可在画布上确认或放弃修改。')
-              .fontSize(15).lineHeight(23).width('100%').fontColor($r('app.color.fs_muted'))
+              .fontSize(14).lineHeight(21).width('100%').fontColor($r('app.color.fs_muted'))
+              .padding(12).borderRadius(12).backgroundColor($r('app.color.fs_bg'))
           }
           ForEach(this.document.messages.slice(-20), (message: ChatMessage) => {
             Column({ space: 5 }) {
@@ -263,12 +299,16 @@ export struct DIYPage {
           .onAreaChange(() => { this.chatScroll.scrollEdge(Edge.Bottom); })
       }.layoutWeight(1).width('100%').align(Alignment.TopStart)
       if (this.busy) {
-        Row({ space: 8 }) {
+        Row({ space: 10 }) {
           LoadingProgress().width(18).height(18).color($r('app.color.fs_accent'))
-          Text(this.progress || '正在生成修改建议').fontSize(14).layoutWeight(1).fontColor($r('app.color.fs_muted'))
-          Button('取消生成').height(44).fontColor($r('app.color.fs_accent')).backgroundColor($r('app.color.fs_soft'))
-            .onClick(() => this.onCancel())
-        }.width('100%')
+          Column({ space: 2 }) {
+            Text(this.progress || '正在生成修改建议').fontSize(14).fontColor($r('app.color.fs_text')).maxLines(1)
+            Text(this.scopeLabel()).fontSize(11).fontColor($r('app.color.fs_muted')).maxLines(1)
+          }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+          Button('取消').height(44).fontSize(14).fontColor($r('app.color.fs_accent'))
+            .backgroundColor($r('app.color.fs_soft')).onClick(() => this.onCancel())
+        }.width('100%').padding({ left: 12, right: 6, top: 6, bottom: 6 })
+          .borderRadius(14).backgroundColor($r('app.color.fs_bg'))
       } else if (this.candidateSummary) {
         this.primary('查看候选', true, () => { this.sheetOpen = false; this.fitSignal++; })
       } else {
@@ -286,13 +326,15 @@ export struct DIYPage {
             })
         }
         Row({ space: 8 }) {
-          TextArea({ text: this.instruction, placeholder: '描述你希望怎样修改…' })
+          TextArea({ text: this.instruction, placeholder: '描述想生成或修改的内容…' })
             .height(62).layoutWeight(1).fontSize(16).fontColor($r('app.color.fs_text')).backgroundColor($r('app.color.fs_bg'))
-            .accessibilityText('整理指令').id('chat-input').onChange((value: string) => { this.instruction = value; })
+            .accessibilityText('自然语言生成或修改指令').id('chat-input')
+            .onChange((value: string) => { this.instruction = value; })
           Button({ type: ButtonType.Circle }) {
             appSymbol($r('sys.symbol.arrow_up'), 22, $r('app.color.fs_on_accent'))
           }.width(46).height(46).padding(0).backgroundColor($r('app.color.fs_accent'))
             .enabled(this.instruction.trim().length > 0 && this.instruction.length <= 20000)
+            .opacity(this.instruction.trim().length > 0 && this.instruction.length <= 20000 ? 1 : 0.42)
             .accessibilityText('发送整理指令').id('chat-send').onClick(() => this.submitChat())
         }.width('100%')
       }
@@ -341,29 +383,40 @@ export struct DIYPage {
   @Builder
   feedback() {
     if (this.candidateSummary) {
-      Column({ space: 4 }) {
-        Text(this.canApply ? '候选预览' : '候选已过期').fontSize(15).fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.fs_accent')).width('100%')
+      Column({ space: 6 }) {
+        Row({ space: 8 }) {
+          Text(this.canApply ? '候选预览' : '候选已过期').fontSize(15).fontWeight(FontWeight.Bold)
+            .fontColor(this.canApply ? $r('app.color.fs_accent') : $r('app.color.fs_danger')).layoutWeight(1)
+          Text(this.document.nodes.length + ' 个节点').fontSize(12).fontColor($r('app.color.fs_muted'))
+        }.width('100%')
         if (this.canApply) {
-          Text(this.revisionScope).fontSize(13).fontColor($r('app.color.fs_accent')).width('100%').maxLines(2)
+          Text(this.scopeLabel()).fontSize(12).fontColor($r('app.color.fs_muted'))
+            .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%')
         }
         Text(this.canApply ? this.candidateSummary : '导图已有新的编辑，请放弃候选后重新生成。')
           .fontSize(14).fontColor($r('app.color.fs_text')).width('100%').maxLines(2)
+        if (this.canApply) {
+          Text('应用后可一次撤销，恢复修改前的导图。').fontSize(11).fontColor($r('app.color.fs_muted')).width('100%')
+        }
         Row({ space: 8 }) {
-          Button('放弃候选').height(44).layoutWeight(1).backgroundColor($r('app.color.fs_surface'))
-            .fontColor($r('app.color.fs_text')).onClick(() => this.onDiscardCandidate())
-          Button('确认应用').height(44).layoutWeight(1).backgroundColor($r('app.color.fs_accent'))
-            .fontColor($r('app.color.fs_on_accent')).enabled(this.canApply)
+          Button('放弃候选').height(44).layoutWeight(1).fontSize(14).backgroundColor($r('app.color.fs_surface'))
+            .fontColor($r('app.color.fs_muted')).onClick(() => this.onDiscardCandidate())
+          Button('确认应用').height(44).layoutWeight(1.8).fontSize(15).fontWeight(FontWeight.Medium)
+            .backgroundColor($r('app.color.fs_accent')).fontColor($r('app.color.fs_on_accent'))
+            .enabled(this.canApply).opacity(this.canApply ? 1 : 0.45)
             .onClick(() => { this.onApplyCandidate(); this.instruction = ''; })
         }.width('100%')
-      }.width('100%').padding({ left: 16, right: 16, top: 8, bottom: 8 }).backgroundColor($r('app.color.fs_soft'))
+      }.width('100%').padding({ left: 16, right: 16, top: 8, bottom: 10 }).backgroundColor($r('app.color.fs_soft'))
     } else if (this.busy) {
-      Row({ space: 8 }) {
+      Row({ space: 10 }) {
         LoadingProgress().width(18).height(18).color($r('app.color.fs_accent'))
-        Text(this.progress || '正在生成导图').fontSize(14).fontColor($r('app.color.fs_accent')).layoutWeight(1).maxLines(2)
-        Button('取消').height(44).backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent'))
+        Column({ space: 2 }) {
+          Text(this.progress || '正在生成导图').fontSize(14).fontColor($r('app.color.fs_text')).maxLines(1)
+          Text('范围 · ' + this.scopeLabel()).fontSize(11).fontColor($r('app.color.fs_muted')).maxLines(1)
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        Button('取消').height(44).fontSize(14).backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent'))
           .onClick(() => this.onCancel())
-      }.width('100%').padding({ left: 16, right: 16 })
+      }.width('100%').padding({ left: 16, right: 10, top: 6, bottom: 6 })
     }
     if (this.errorMessage && !this.candidateSummary) {
       Text(this.errorMessage).fontSize(14).fontColor($r('app.color.fs_danger')).padding(10).width('100%').maxLines(3)
@@ -386,32 +439,59 @@ export struct DIYPage {
           onActivate: () => { this.send('redo'); } })
         IconButton({ icon: $r('sys.symbol.share'), label: '导出', available: this.editable(),
           onActivate: () => this.openPanel('export') })
-      }.width('100%').padding({ left: 18, right: 8, top: 10, bottom: 10 }).backgroundColor($r('app.color.fs_surface'))
+      }.width('100%').padding({ left: 18, right: 8, top: 7, bottom: 7 }).backgroundColor($r('app.color.fs_surface'))
       Divider().color($r('app.color.fs_border')).strokeWidth(0.5)
       this.feedback()
       Stack({ alignContent: Alignment.BottomEnd }) {
         MindMapCanvas({ document: this.document, selectedNodeId: this.node().id, fitSignal: this.fitSignal + this.generatedFit,
-          appearance: this.appearance, zoomSignal: this.zoomSignal, onSelect: (id: string) => { this.onSelect(id); },
+          appearance: this.appearance, viewMode: this.canvasMode, zoomSignal: this.zoomSignal,
+          resetViewSignal: this.resetViewSignal, onSelect: (id: string) => { this.onSelect(id); },
           onToggle: (id: string) => { this.send('toggle', '', '', '', id); },
           onZoom: (value: number) => { this.zoomPercent = value; } })
-        Row() {
+        if (this.document.nodes.length === 1 && !this.candidateSummary && !this.busy) {
+          Column() {
+            Column({ space: 4 }) {
+              Text('从根节点开始').fontSize(15).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
+              Text('用下方自然语言输入生成第一张导图，或点选节点后用 ＋ 添加分支；右下角切换 2D / 3D。')
+                .fontSize(13).lineHeight(19).fontColor($r('app.color.fs_muted')).maxLines(2)
+            }.alignItems(HorizontalAlign.Start).padding(14).borderRadius(14)
+              .backgroundColor($r('app.color.fs_surface')).border({ width: 0.5, color: $r('app.color.fs_border') })
+          }.width('100%').height('100%').padding(16).justifyContent(FlexAlign.Start).alignItems(HorizontalAlign.Start)
+            .hitTestBehavior(HitTestMode.None)
+        }
+        Row({ space: 0 }) {
+          Button(this.canvasMode === '3d' ? '3D' : '2D', { type: ButtonType.Normal })
+            .width(44).height(44).padding(0).fontSize(12).fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.fs_accent'))
+            .backgroundColor(this.canvasMode === '3d' ? $r('app.color.fs_soft') : Color.Transparent)
+            .borderRadius(22).accessibilityText('切换二维或三维视图')
+            .onClick(() => { this.canvasMode = this.canvasMode === '3d' ? '2d' : '3d'; })
+          Divider().vertical(true).height(20).color($r('app.color.fs_border'))
           IconButton({ icon: $r('sys.symbol.minus'), label: '缩小画布', onActivate: () => { this.zoomSignal--; } })
           Text(this.zoomPercent === 0 ? '<0.1%' : this.zoomPercent + '%').fontSize(12).fontColor($r('app.color.fs_muted'))
             .constraintSize({ minWidth: 34 }).textAlign(TextAlign.Center)
           IconButton({ icon: $r('sys.symbol.plus'), label: '放大画布', onActivate: () => { this.zoomSignal++; } })
           Divider().vertical(true).height(20).color($r('app.color.fs_border'))
           IconButton({ icon: $r('sys.symbol.scope'), label: '适应画布', onActivate: () => { this.fitSignal++; } })
+          if (this.canvasMode === '3d') {
+            Divider().vertical(true).height(20).color($r('app.color.fs_border'))
+            Button('复位', { type: ButtonType.Normal }).width(44).height(44).padding(0).fontSize(11)
+              .fontColor($r('app.color.fs_accent')).backgroundColor(Color.Transparent).borderRadius(22)
+              .accessibilityText('重置三维视角').onClick(() => { this.resetViewSignal++; })
+          }
         }.borderRadius(22).backgroundColor($r('app.color.fs_surface'))
           .border({ width: 0.5, color: $r('app.color.fs_border') }).margin(12)
       }.width('100%').layoutWeight(1).clip(true)
       Divider().color($r('app.color.fs_border')).strokeWidth(0.5)
       Column({ space: 6 }) {
-        Row() {
+        Row({ space: 2 }) {
           Column({ space: 1 }) {
-            Text('选中节点').fontSize(12).fontColor($r('app.color.fs_muted'))
-            Text(this.node().text).fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
+            Text(this.wholeMap() ? '整张导图' : '当前分支').fontSize(11).fontColor($r('app.color.fs_muted'))
+            Text(this.node().text).fontSize(15).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
               .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+          IconButton({ icon: $r('sys.symbol.book_pages'), label: '节点资料与动态讲解', available: this.editable() && !this.busy,
+            onActivate: () => this.onOpenLearning(this.node().id) })
           IconButton({ icon: $r('sys.symbol.square_and_pencil'), label: '编辑选中节点', available: this.editable(),
             onActivate: () => this.openEditor('edit') })
           IconButton({ icon: $r('sys.symbol.plus_circle'), label: '添加子节点', available: this.editable(),
@@ -419,13 +499,18 @@ export struct DIYPage {
           IconButton({ icon: $r('sys.symbol.ellipsis_circle'), label: '更多导图工具', onActivate: () => this.openPanel('actions') })
         }.width('100%')
         Button({ type: ButtonType.Normal }) {
-          Row({ space: 8 }) {
-            appSymbol($r('sys.symbol.wand_and_stars'), 18, $r('app.color.fs_accent'))
-            Text('继续整理').fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_accent'))
-          }
-        }.width('100%').height(44).borderRadius(13).backgroundColor($r('app.color.fs_soft')).id('open-chat')
-          .accessibilityText('继续整理，打开对话').onClick(() => this.openPanel('chat'))
-      }.padding({ left: 16, right: 16, top: 6, bottom: 8 }).backgroundColor($r('app.color.fs_surface')).width('100%')
+          Row({ space: 9 }) {
+            appSymbol($r('sys.symbol.wand_and_stars'), 19, $r('app.color.fs_accent'))
+            Column({ space: 1 }) {
+              Text(this.document.nodes.length <= 1 ? '描述一个主题，生成第一张导图…' : '用自然语言生成或修改导图…')
+                .fontSize(14).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_accent')).maxLines(1)
+              Text(this.scopeLabel()).fontSize(11).fontColor($r('app.color.fs_muted')).maxLines(1)
+            }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+            appSymbol($r('sys.symbol.arrow_up'), 18, $r('app.color.fs_accent'))
+          }.width('100%')
+        }.width('100%').height(48).borderRadius(24).backgroundColor($r('app.color.fs_soft')).id('open-chat')
+          .accessibilityText('自然语言生成或修改导图').onClick(() => this.openPanel('chat'))
+      }.padding({ left: 16, right: 16, top: 4, bottom: 7 }).backgroundColor($r('app.color.fs_surface')).width('100%')
     }.width('100%').height('100%').backgroundColor($r('app.color.fs_bg'))
       .bindSheet(this.sheetOpen, this.sheetContent(), { height: SheetSize.LARGE, showClose: true,
         backgroundColor: $r('app.color.fs_surface'), keyboardAvoidMode: SheetKeyboardAvoidMode.TRANSLATE_AND_RESIZE,

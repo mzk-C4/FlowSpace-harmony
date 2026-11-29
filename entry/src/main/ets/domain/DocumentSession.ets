@@ -1,8 +1,30 @@
-import { MindMapDocument, MindMapNode, GenerationCandidate, cloneDocument, newId } from './MindMap';
+import { MindMapDocument, MindMapLink, MindMapNode, MindMapPosition, GenerationCandidate, cloneDocument, newId } from './MindMap';
 
 function requireText(value: string, name: string, limit: number, empty: boolean = false): void {
   if (typeof value !== 'string' || value.length > limit || (!empty && value.trim().length === 0)) {
     throw new Error(name + '格式无效');
+  }
+}
+
+function validateCanvasMetadata(doc: MindMapDocument, ids: Set<string>): void {
+  if (doc.placement !== undefined && doc.placement !== 'auto' && doc.placement !== 'free') {
+    throw new Error('画布摆放模式无效');
+  }
+  const positions: Record<string, MindMapPosition> | undefined = doc.positions;
+  if (positions !== undefined) {
+    if (!positions || typeof positions !== 'object' || Array.isArray(positions)) throw new Error('画布坐标无效');
+    for (const id of Object.keys(positions)) {
+      const position: MindMapPosition = positions[id];
+      if (!ids.has(id) || !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
+        Math.abs(position.x) > 100000 || Math.abs(position.y) > 100000) throw new Error('画布坐标无效');
+    }
+  }
+  if (doc.links !== undefined) {
+    if (!Array.isArray(doc.links) || doc.links.length > 500) throw new Error('画布关系无效');
+    for (const link of doc.links) {
+      if (!link || !ids.has(link.from) || !ids.has(link.to) || link.from === link.to) throw new Error('画布关系无效');
+      requireText(link.label, '关系标签', 40, true);
+    }
   }
 }
 
@@ -38,6 +60,7 @@ export function validateDocument(doc: MindMapDocument): void {
     }
   }
   if (rootCount !== 1 || !nodes.has(doc.rootId)) throw new Error('必须有唯一根节点');
+  validateCanvasMetadata(doc, ids);
   for (const node of doc.nodes) {
     const seen: Set<string> = new Set<string>();
     let current: MindMapNode | undefined = node;
@@ -150,6 +173,17 @@ export class DocumentSession {
     }
     const next: MindMapDocument = cloneDocument(this.document);
     next.nodes = next.nodes.filter((node: MindMapNode) => !removed.has(node.id));
+    const positions: Record<string, MindMapPosition> | undefined = next.positions;
+    if (positions !== undefined) {
+      const entries: string[] = [];
+      for (const id of Object.keys(positions)) {
+        if (!removed.has(id)) { entries.push(JSON.stringify(id) + ':' + JSON.stringify(positions[id])); }
+      }
+      next.positions = JSON.parse('{' + entries.join(',') + '}') as Record<string, MindMapPosition>;
+    }
+    if (next.links !== undefined) {
+      next.links = next.links.filter((link: MindMapLink) => !removed.has(link.from) && !removed.has(link.to));
+    }
     this.commit(next);
   }
 
