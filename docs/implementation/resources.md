@@ -1,210 +1,167 @@
-# 资料库官方来源与许可核验（陈珂睿）
+# 国内中文资料库（陈珂睿）
 
-本轮复核：2026-11-23（Asia/Shanghai）。共 13 项资料；本轮登记的 28 个入口、许可与独立代码许可链接均为 HTTP GET 200。该结果只证明本机网络下核验时可达，不等于中国大陆所有网络、系统浏览器、真机小屏或全文阅读均通过。
+更新日期：2026-12-02（Asia/Shanghai）。默认目录共 13 项，覆盖课程平台、算法、系统、电子、数值计算与人工智能。所有学习入口均为国内平台或面向国内学习者的中文网站；代码许可入口使用 Gitee。此处不以域名后缀推断服务器所在地。
 
-资料范围沿用分工清单。页面仅登记原创简介和原站链接，不自动下载教材、抓取整站或再分发内容。公开访问、开放内容许可、软件开源许可分别记录；含 NC 的材料明确限非商业；OSTEP 保留为公开阅读对照，不认定开放再分发。
+本轮只替换内置资料目录及三个内置动态讲解的默认中文参考链接，并显示访问条件。保留现有布局、分类筛选、搜索、详情、原站打开、导图主题入口及 AI 讲解流程。用户已经保存的节点链接、代码和生成内容不做迁移。
 
-本轮修订：Think DSP 的 README 声明教材 CC BY-NC-SA 4.0，独立 LICENSE 明确软件 MIT；已增加单独的代码许可入口。D2L 继续准确标注 modified MIT；SymPy 按本轮 LICENSE 写为主许可 BSD-3-Clause，个别文件与第三方另核。
+## 核验范围
 
-## 核验方法与证据
+- 29 个登记入口（13 个资料入口、13 个条款/声明入口、3 个独立代码许可入口）执行 HTTPS GET，均返回 HTTP 200；详见 [请求记录](resource-links-20261202.json)。这只反映核验时本机网络的响应。
+- 对 OI Wiki、南京大学课程、labuladong、嘉立创 EDA、openEuler、openGauss、飞桨、MindSpore、阿里云相关页面检查标题、正文或页脚；对 RT-Thread、Paddle、MindSpore 的 Gitee LICENSE 检查 Apache 许可文本。
+- 学堂在线、魔搭和 RT-Thread 文档入口依赖 JavaScript；本轮 HTTP 检查未完成这些页面的完整浏览器加载、账号登录、选课、模型下载或付费功能验收。相关条款未确认开放授权时只标为“以来源页条款为准”。
+- 未将 HTTP 200 等同于正文可读。候选中出现校验页、软 404 或连接失败的入口未收录。本轮不保证所有大陆移动网络、系统浏览器与站内外链均可用。
+- 公开阅读、内容开放许可与软件开源许可分别记录，不自动下载或再分发课程。只将标题与原创简介填入导图主题，不声称读过原站全文。
 
-1. 对 13 项的官方入口、许可页和独立代码许可 URL 执行 GET，遵循 TLS 校验与 HTTPS 重定向。
-2. 阅读 D2L README/两类许可、Think DSP README/LICENSE、Missing Semester 许可、MIT OCW 条款、CP-Algorithms 正文声明/LICENSE、KiCad 多类许可与其他项目的 LICENSE。
-3. 机器记录保存 HTTP 状态、最终 URL、时间和错误；人工首次复核的短许可文件另有 SHA-256 记录，不打包网页或教材全文。
-4. 分类、关键词、无结果、重置、内容/代码许可菜单和主题回调另由源码测试与原生组件截图验证。
+## 13 项资料
 
-## 13 项资料登记
+### 中国大学 MOOC · 工科课程
 
-### 动手学深度学习 · D2L
+- 标识：`mooc-cn`；分类：课程平台；语言：中文。
+- 来源：中国大学 MOOC 平台与入驻高校
+- 学习入口：https://www.icourse163.org/
+- 简介：按高校和学科查找高等数学、数据结构、计算机组成与电子电路课程。适合先确定课程，再按章节整理导图。
+- 访问条件：可浏览课程目录；学习、作业通常需登录，认证与部分课程可能收费，以具体课程页为准。
+- 使用条款：课程、视频与课件以平台协议及授课方条款为准。公开浏览不代表允许下载、转载或再分发；不标为开源。
+- 来源条款或声明入口：https://www.icourse163.org/topics/mooc_privacy_service/
+- 核验日期：2026-12-02
 
-- resourceId：`d2l`
-- 分类 / 资料类型：开放教材 / 开放教材与代码（开放教材）
-- 介绍：将线性代数、神经网络与可运行实验连起来学习。适合按“数学基础 → 模型 → 训练 → 应用”整理知识。
-- 提供方：D2L 作者与 d2l-ai 官方仓库
-- 语言：英语
-- 原始 URL：[https://github.com/d2l-ai/d2l-en](https://github.com/d2l-ai/d2l-en)
-- 内容 / 项目许可依据：[https://github.com/d2l-ai/d2l-en#license-summary](https://github.com/d2l-ai/d2l-en#license-summary)
-- 独立代码许可：[https://github.com/d2l-ai/d2l-en/blob/master/LICENSE-SAMPLECODE](https://github.com/d2l-ai/d2l-en/blob/master/LICENSE-SAMPLECODE)
-- 许可与范围：教材：CC BY-SA 4.0；示例与参考代码：modified MIT（见 LICENSE-SAMPLECODE，非标准 MIT）。第三方材料以各自声明为准。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；3 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 学堂在线 · 大学公开课程
 
-### Think DSP · 用 Python 学信号处理
+- 标识：`xuetang-cn`；分类：课程平台；语言：中文。
+- 来源：学堂在线
+- 学习入口：https://www.xuetangx.com/
+- 简介：查找计算机、数学和工程类课程及专题。适合按先修知识、核心概念与练习顺序组织学习主题。
+- 访问条件：网站依赖 JavaScript；选课、学习和证书等服务可能需要登录或付费，以课程页说明为准。
+- 使用条款：以来源页条款及具体课程授权为准。未将平台课程认定为开放教材或开源代码，不自动下载或再分发。
+- 来源条款或声明入口：https://www.xuetangx.com/
+- 核验日期：2026-12-02
 
-- resourceId：`thinkdsp`
-- 分类 / 资料类型：开放教材 / 开放教材（限非商业）（开放教材）
-- 介绍：从波形、频谱到滤波和卷积，通过 Python 笔记本建立数字信号处理直觉。建议先掌握基础微积分。
-- 提供方：作者 Allen B. Downey 官方仓库
-- 语言：英语
-- 原始 URL：[https://github.com/AllenDowney/ThinkDSP](https://github.com/AllenDowney/ThinkDSP)
-- 内容 / 项目许可依据：[https://github.com/AllenDowney/ThinkDSP#readme](https://github.com/AllenDowney/ThinkDSP#readme)
-- 独立代码许可：[https://github.com/AllenDowney/ThinkDSP/blob/master/LICENSE](https://github.com/AllenDowney/ThinkDSP/blob/master/LICENSE)
-- 许可与范围：教材：CC BY-NC-SA 4.0（含非商业限制）；仓库配套软件：MIT（见 LICENSE）；教材与代码分别适用各自条款。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；3 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### OI Wiki · 算法与数据结构
 
-### Missing Semester · 开发工具基础
+- 标识：`oiwiki-cn`；分类：算法；语言：中文。
+- 来源：OI Wiki 中文社区
+- 学习入口：https://oi-wiki.org/
+- 简介：中文算法知识目录，覆盖数组、栈、队列、图论、动态规划与数论。适合梳理概念、复杂度和算法前置关系。
+- 访问条件：中文内容可公开阅读；本应用只跳转原站。原站中的外链、代码托管或附加服务需另行确认。
+- 使用条款：页面声明内容在 CC BY-SA 4.0 和 SATA 条款下提供，附加条款亦可能适用。使用时核对原页声明，不简写为 MIT。
+- 来源条款或声明入口：https://oi-wiki.org/
+- 核验日期：2026-12-02
 
-- resourceId：`missing`
-- 分类 / 资料类型：课程仓库 / 开放课程（限非商业）（开放课程）
-- 介绍：补齐 Shell、Git、调试、自动化和命令行工具基础。适合整理一份可逐项练习的开发工具路线。
-- 提供方：Missing Semester 课程团队官方仓库
-- 语言：英语
-- 原始 URL：[https://github.com/missing-semester/missing-semester](https://github.com/missing-semester/missing-semester)
-- 内容 / 项目许可依据：[https://missing.csail.mit.edu/license/](https://missing.csail.mit.edu/license/)
-- 许可与范围：官方许可页声明：课程内容、网站源码、讲义、练习和视频均为 CC BY-NC-SA 4.0；含非商业限制，不标为 OSI 软件开源许可。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### labuladong · 算法学习路线
 
-### MIT 6.006 · 算法导论
+- 标识：`labuladong-cn`；分类：算法；语言：中文。
+- 来源：labuladong 算法笔记
+- 学习入口：https://labuladong.online/zh/algo/intro/quick-learning-plan/
+- 简介：从数组、链表和二叉树到动态规划的中文算法教程。适合对照代码、可视化思路与题型建立学习路线。
+- 访问条件：部分内容可公开阅读，部分课程、练习或服务需要账号或付费，以原站实时说明为准。
+- 使用条款：以网站使用条款为准；页面标注版权所有。公开可读内容不等于开源，付费内容与配套服务另遵原站约定。
+- 来源条款或声明入口：https://labuladong.online/zh/terms/
+- 核验日期：2026-12-02
 
-- resourceId：`mit6006`
-- 分类 / 资料类型：课程仓库 / 开放课件（限非商业）（开放课程）
-- 介绍：本科算法课程，覆盖数据结构、排序、图和动态规划，提供讲义、作业与考试材料。
-- 提供方：MIT OpenCourseWare
-- 语言：英语
-- 原始 URL：[https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/)
-- 内容 / 项目许可依据：[https://ocw.mit.edu/pages/privacy-and-terms-of-use/](https://ocw.mit.edu/pages/privacy-and-terms-of-use/)
-- 许可与范围：OCW 课程材料：CC BY-NC-SA 4.0，另行标注及第三方内容除外；独立软件与外链代码以各自来源条款为准。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 南京大学 · 操作系统设计与实现
 
-### CP-Algorithms · 算法知识手册
+- 标识：`nju-os-cn`；分类：系统；语言：中文。
+- 来源：南京大学蒋炎岩 · 个人课程网站
+- 学习入口：https://jyywiki.cn/OS/2024/
+- 简介：蒋炎岩老师的操作系统课程，覆盖并发、虚拟化和持久化，并提供讲义与实验入口。适合掌握 C 语言后建立系统知识结构。
+- 访问条件：讲义与课程目录可公开阅读；此入口为明确标注的 2024 年课程归档，视频和实验外链分别遵循各自条件。
+- 使用条款：课程页明确标注 CC BY-NC 4.0，包含署名与非商业限制。该声明不自动覆盖外链教材、视频及独立实验代码。
+- 来源条款或声明入口：https://jyywiki.cn/OS/2024/
+- 核验日期：2026-12-02
 
-- resourceId：`cpalg`
-- 分类 / 资料类型：算法 / 开放技术文章（开放文章）
-- 介绍：按图论、字符串、数据结构、数论与几何组织的算法文章。适合复习算法之间的前置关系。
-- 提供方：CP-Algorithms 官方项目
-- 语言：英语
-- 原始 URL：[https://cp-algorithms.com/](https://cp-algorithms.com/)
-- 内容 / 项目许可依据：[https://github.com/cp-algorithms/cp-algorithms/blob/main/LICENSE](https://github.com/cp-algorithms/cp-algorithms/blob/main/LICENSE)
-- 许可与范围：文章正文：CC BY-SA 4.0（网站页脚明确声明）；代码片段的独立软件许可：以来源页条款为准，不推定为 MIT。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### openEuler · Linux 系统文档
 
-### The Algorithms · Python 算法实现
+- 标识：`openeuler-cn`；分类：系统；语言：中文。
+- 来源：openEuler 社区
+- 学习入口：https://docs.openeuler.org/zh/
+- 简介：国内操作系统社区的中文文档中心，涵盖安装、系统管理、网络与开发。适合按系统组件和实际操作组织笔记。
+- 访问条件：中文文档可公开访问；下载、社区账号和外链服务以原站说明为准。这里只链接文档，不采集原站全文。
+- 使用条款：文档与网站公开内容遵循社区法律声明及各文档自己的授权；操作系统中不同组件的开源许可分别核对，不统一推定为 Apache 或 GPL。
+- 来源条款或声明入口：https://www.openeuler.openatom.cn/zh/other/legal/
+- 核验日期：2026-12-02
 
-- resourceId：`algpython`
-- 分类 / 资料类型：算法 / 开源代码（开源代码）
-- 介绍：包含排序、搜索、图算法和数值算法的 Python 示例。适合对照概念阅读实现，再自行编写测试。
-- 提供方：The Algorithms 官方组织仓库
-- 语言：英语 / Python
-- 原始 URL：[https://github.com/TheAlgorithms/Python](https://github.com/TheAlgorithms/Python)
-- 内容 / 项目许可依据：[https://github.com/TheAlgorithms/Python/blob/master/LICENSE.md](https://github.com/TheAlgorithms/Python/blob/master/LICENSE.md)
-- 许可与范围：仓库代码：MIT；不将该许可扩展到仓库链接的外部教材或第三方资源。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### openGauss · 数据库学习文档
 
-### OSTEP · 操作系统三大主题
+- 标识：`opengauss-cn`；分类：系统；语言：中文。
+- 来源：openGauss 社区
+- 学习入口：https://docs.opengauss.org/zh/
+- 简介：国产数据库社区的中文文档，涵盖 SQL、数据库安装、事务、索引与运维。适合将数据库概念与操作场景对应起来。
+- 访问条件：文档中心可公开访问；不同版本文档与云服务分别按原站条件使用。
+- 使用条款：网站内容以社区法律声明及具体文档授权为准；数据库源代码许可与网站内容许可分别核对，不将公开阅读等同于开源。
+- 来源条款或声明入口：https://opengauss.org/zh/legal/
+- 核验日期：2026-12-02
 
-- resourceId：`ostep`
-- 分类 / 资料类型：系统 / 免费在线教材（非开源认定）（公开阅读资料）
-- 介绍：围绕虚拟化、并发与持久化讲解操作系统。作者提供分章免费在线阅读，可配合实验建立概念图。
-- 提供方：威斯康星大学麦迪逊分校 · 作者官网
-- 语言：英语
-- 原始 URL：[https://pages.cs.wisc.edu/~remzi/OSTEP/](https://pages.cs.wisc.edu/~remzi/OSTEP/)
-- 内容 / 项目许可依据：[https://pages.cs.wisc.edu/~remzi/OSTEP/](https://pages.cs.wisc.edu/~remzi/OSTEP/)
-- 许可与范围：以来源页条款为准。已确认作者提供免费分章阅读，未据此认定教材具有开放再分发许可；实验代码需另查各仓库许可。
-- 访问条件：作者提供免费分章阅读；未认定教材有开放再分发许可。本轮 HTTP GET 200。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 嘉立创 EDA · 电路与 PCB 指南
 
-### xv6 · RISC-V 教学操作系统
+- 标识：`lceda-cn`；分类：电子；语言：中文。
+- 来源：嘉立创 EDA 官方文档
+- 学习入口：https://prodocs.lceda.cn/cn/
+- 简介：官方中文指南覆盖原理图、PCB 编辑与仿真。适合按元器件、电路连接、布局布线和验证步骤建立工程导图。
+- 访问条件：文档可公开阅读；编辑器、云项目或增值功能可能需要登录并另有服务条件。
+- 使用条款：文档页标注版权所有；以来源页条款为准。公开阅读不代表可复制、镜像或再分发；用户项目和工具本身的条款分别核对。
+- 来源条款或声明入口：https://prodocs.lceda.cn/cn/
+- 核验日期：2026-12-02
 
-- resourceId：`xv6`
-- 分类 / 资料类型：系统 / 开源教学系统（开源代码）
-- 介绍：小型 Unix 风格教学系统，可沿进程、页表、系统调用与文件系统阅读源码。适合学过 C 语言后使用。
-- 提供方：MIT PDOS 官方仓库
-- 语言：英语 / C
-- 原始 URL：[https://github.com/mit-pdos/xv6-riscv](https://github.com/mit-pdos/xv6-riscv)
-- 内容 / 项目许可依据：[https://github.com/mit-pdos/xv6-riscv/blob/riscv/LICENSE](https://github.com/mit-pdos/xv6-riscv/blob/riscv/LICENSE)
-- 许可与范围：本仓库软件及随附文档：MIT 风格许可（见 LICENSE）；外部 xv6 教材与课程材料应另核条款。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### RT-Thread · 嵌入式系统文档
 
-### KiCad · 电路与 PCB 入门
+- 标识：`rtthread-cn`；分类：电子；语言：中文。
+- 来源：RT-Thread 官方文档团队
+- 学习入口：https://www.rt-thread.org/document/site/
+- 简介：国产实时操作系统的中文文档，覆盖线程调度、同步、设备与组件。适合结合单片机和 C 语言学习嵌入式系统。
+- 访问条件：文档站依赖 JavaScript 加载目录和正文；公开文档与商业产品服务分别按原站条件使用。
+- 使用条款：文档内容以来源页条款为准；RT-Thread 主仓库软件许可为 Apache-2.0，见独立 Gitee LICENSE。软件许可不自动延伸到所有文档和第三方组件。
+- 来源条款或声明入口：https://www.rt-thread.org/
+- 独立软件代码许可：https://gitee.com/rtthread/rt-thread/blob/master/LICENSE
+- 核验日期：2026-12-02
 
-- resourceId：`kicad`
-- 分类 / 资料类型：电子 / 开放文档与开源工具（开放文档）
-- 介绍：官方文档包含原理图、PCB 布局与 SPICE 仿真指南，适合建立从元器件到电路板的学习路线。
-- 提供方：KiCad 官方文档团队
-- 语言：多语言（含中文）
-- 原始 URL：[https://docs.kicad.org/](https://docs.kicad.org/)
-- 内容 / 项目许可依据：[https://www.kicad.org/about/licenses/](https://www.kicad.org/about/licenses/)
-- 许可与范围：文档：GPL-3.0-or-later 或 CC BY 3.0-or-later 二选一；软件主体：GPL-3.0-or-later（另有第三方许可）；元件库另为 CC BY-SA 4.0，细节见官方库条款。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 飞桨 · 张量与数值计算指南
 
-### FreeRTOS · 嵌入式实时内核
+- 标识：`paddle-cn`；分类：数值计算；语言：中文。
+- 来源：飞桨 PaddlePaddle 官方文档
+- 学习入口：https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html
+- 简介：国产深度学习框架的中文指南，覆盖张量、自动微分、线性代数与训练。适合按数学概念、API 和实验步骤整理知识。
+- 访问条件：中文指南可公开阅读；在线算力、数据集、课程或模型服务可能需账号或另行计费。
+- 使用条款：文档内容以来源页条款为准；Paddle 主仓库软件为 Apache-2.0，见独立 Gitee LICENSE。模型、数据集、示例与外部资料须分别核对授权。
+- 来源条款或声明入口：https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html
+- 独立软件代码许可：https://gitee.com/paddlepaddle/Paddle/blob/develop/LICENSE
+- 核验日期：2026-12-02
 
-- resourceId：`freertos`
-- 分类 / 资料类型：电子 / 开源嵌入式内核（开源代码）
-- 介绍：面向微控制器的实时内核，学习任务调度、队列、信号量与内存管理。适合在掌握 C 与单片机基础后阅读源码。
-- 提供方：FreeRTOS 官方组织仓库
-- 语言：英语 / C
-- 原始 URL：[https://github.com/FreeRTOS/FreeRTOS-Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel)
-- 内容 / 项目许可依据：[https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/LICENSE.md](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/LICENSE.md)
-- 许可与范围：本内核仓库软件与随附文档：MIT（见 LICENSE.md）；外部文档、演示工程与硬件厂商组件需分别核对许可。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 昇思 MindSpore · 科学计算与学习教程
 
-### NumPy · 数组与线性代数
+- 标识：`mindspore-cn`；分类：数值计算；语言：中文。
+- 来源：昇思 MindSpore 官方社区
+- 学习入口：https://www.mindspore.cn/tutorials/zh-CN/master/index.html
+- 简介：官方中文教程介绍张量、自动微分、模型训练及调试。可将数值运算、数学原理和可运行实验对应成导图。
+- 访问条件：中文教程可公开阅读；master 是持续更新文档，具体运行环境请对照所用框架版本。
+- 使用条款：教程内容以来源页条款为准；MindSpore 主仓库软件为 Apache-2.0，见独立 Gitee LICENSE。文档、模型和数据集不自动套用代码许可。
+- 来源条款或声明入口：https://www.mindspore.cn/tutorials/zh-CN/master/index.html
+- 独立软件代码许可：https://gitee.com/mindspore/mindspore/blob/master/LICENSE
+- 核验日期：2026-12-02
 
-- resourceId：`numpy`
-- 分类 / 资料类型：数值方法 / 开源科学计算库（开源代码）
-- 介绍：科学计算数组基础，覆盖广播、矩阵运算和随机采样。适合梳理数组形状、向量化与线性代数的关系。
-- 提供方：NumPy 官方项目仓库
-- 语言：英语 / Python
-- 原始 URL：[https://github.com/numpy/numpy](https://github.com/numpy/numpy)
-- 内容 / 项目许可依据：[https://github.com/numpy/numpy/blob/main/LICENSE.txt](https://github.com/numpy/numpy/blob/main/LICENSE.txt)
-- 许可与范围：仓库主许可：BSD-3-Clause；捆绑依赖及第三方代码须遵循各自声明。外部文档不自动套用代码许可。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 魔搭 ModelScope · 模型应用文档
 
-### SciPy · 数值计算工具箱
+- 标识：`modelscope-cn`；分类：人工智能；语言：中文。
+- 来源：魔搭 ModelScope 社区
+- 学习入口：https://www.modelscope.cn/docs
+- 简介：国内模型社区的中文使用文档，介绍模型检索、推理、训练与部署入口。适合梳理大模型应用开发的基本流程。
+- 访问条件：站点依赖 JavaScript；下载模型、在线服务和部分功能需登录，算力与 API 条件以具体服务页为准。
+- 使用条款：以社区用户协议和具体模型、数据集的许可证为准。模型可下载或公开展示不代表可商用、再分发或无条件使用。
+- 来源条款或声明入口：https://www.modelscope.cn/protocol/user_agreement
+- 核验日期：2026-12-02
 
-- resourceId：`scipy`
-- 分类 / 资料类型：数值方法 / 开源科学计算库（开源代码）
-- 介绍：包含优化、积分、插值、信号处理与线性代数算法，适合按“数学问题 → 数值方法 → 工具”组织知识。
-- 提供方：SciPy 官方项目仓库
-- 语言：英语 / Python
-- 原始 URL：[https://github.com/scipy/scipy](https://github.com/scipy/scipy)
-- 内容 / 项目许可依据：[https://github.com/scipy/scipy/blob/main/LICENSE.txt](https://github.com/scipy/scipy/blob/main/LICENSE.txt)
-- 许可与范围：仓库主许可：BSD-3-Clause；第三方组件需另查其许可。外链教程和文档不自动套用代码许可。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+### 阿里云百炼 · 大模型应用开发
 
-### SymPy · 符号数学与公式推导
+- 标识：`aliyun-bailian-cn`；分类：人工智能；语言：中文。
+- 来源：阿里云帮助中心
+- 学习入口：https://help.aliyun.com/zh/model-studio/what-is-model-studio
+- 简介：国内云平台官方中文指南，介绍模型调用、提示词与应用开发。适合按请求、模型、响应和应用流程组织知识。
+- 访问条件：帮助文档可公开阅读；调用模型通常需云账号、有效凭据及按产品规则计费，不在本应用中代为开通服务。
+- 使用条款：以阿里云法律声明及产品服务条款为准。文档公开阅读不表示服务免费或内容开源；示例代码与模型的具体条款分别核对。
+- 来源条款或声明入口：https://help.aliyun.com/product/67275.html
+- 核验日期：2026-12-02
 
-- resourceId：`sympy`
-- 分类 / 资料类型：数值方法 / 开源符号计算库（开源代码）
-- 介绍：用于符号微积分、代数方程与矩阵运算。适合比较精确符号推导与浮点数值计算的适用场景。
-- 提供方：SymPy 官方项目仓库
-- 语言：英语 / Python
-- 原始 URL：[https://github.com/sympy/sympy](https://github.com/sympy/sympy)
-- 内容 / 项目许可依据：[https://github.com/sympy/sympy/blob/master/LICENSE](https://github.com/sympy/sympy/blob/master/LICENSE)
-- 许可与范围：仓库主许可：BSD-3-Clause；个别文件及第三方内容以各自声明为准。外部材料不自动适用代码许可。
-- 访问条件：免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。
-- 本轮核验日期：2026-11-23；2 个登记链接均 HTTP 200。
-- 移动端原站阅读：尚未逐项在实体机浏览器验收。
+## 后续维护
 
-## 复查命令
+原生目录 `ResourceCatalog.ets` 是唯一数据源。修改后运行 `tools/sync-library-preview.mjs` 同步网页预览；内置讲解参考更新后运行 `tools/sync-learning-preview.mjs`。已保存的自定义节点资料独立存储，不随默认目录替换。
 
-```sh
-node tools/verify-resource-links.mjs
-node tools/sync-library-preview.mjs
-node --test tools/tests/resource-library.mjs
-```
-
-机器清单见 `resource-catalog-20261123.json`，网络记录见 `resource-links-20261123.json`。许可文字是范围说明，不替代原站原文。
+南京大学入口明确使用 2024 课程归档；MindSpore master 文档持续更新。需要特定学期或运行版本时应到原站选择。旧日期的目录、请求和截图文件保留为历史记录，不代表当前默认目录。

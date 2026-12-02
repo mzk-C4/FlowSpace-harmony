@@ -83,7 +83,7 @@
     </aside>
   </div>
 </section>
-<section id="page-library" class="page" aria-label="资料库" hidden><div class="page-title"><h1>资料库</h1><p class="sub">工科开放资料与开源项目</p></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="resource-search" placeholder="搜索主题、来源或许可" aria-label="搜索资料" oninput="renderResources()"></div><div id="resource-chips" class="chips" role="group" aria-label="资料分类" style="margin-bottom:8px"></div><div class="row spread resource-count"><small id="resource-count" aria-live="polite"></small><button id="resource-reset" onclick="resetResources()">重置</button></div><button class="secondary full" style="margin:0 0 16px" onclick="openStudy('ring')">知识动态讲解 · 查看示例 ↗</button><div id="resource-list"></div><p class="notice">公开阅读不等于开源。详情中可查看来源与许可。</p></section>
+<section id="page-library" class="page" aria-label="资料库" hidden><div class="page-title"><h1>资料库</h1><p class="sub">国内中文课程与工程学习资料</p></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="resource-search" placeholder="搜索主题、来源或访问条件" aria-label="搜索资料" oninput="renderResources()"></div><div id="resource-chips" class="chips" role="group" aria-label="资料分类" style="margin-bottom:8px"></div><div class="row spread resource-count"><small id="resource-count" aria-live="polite"></small><button id="resource-reset" onclick="resetResources()">重置</button></div><button class="secondary full" style="margin:0 0 16px" onclick="openStudy('ring')">知识动态讲解 · 查看示例 ↗</button><div id="resource-list"></div><p class="notice">公开阅读不等于开源。详情中可查看来源与许可。</p></section>
 <section id="page-profile" class="page" aria-label="个人" hidden><h1 class="profile-heading">个人</h1><div class="profile-hero"><div class="avatar"><svg class="icon" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div><h2>本地空间</h2><p class="muted" id="profile-meta">本地保存，无需登录</p></div></div><div class="section-head" style="margin-top:8px"><h2>我的导图</h2><button onclick="document.getElementById('import-file').click()">导入备份</button></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="document-search" aria-label="搜索我的导图" placeholder="查找一个想法" oninput="renderDocuments()"></div><div id="document-list"></div><div class="section-head"><h2>偏好与连接</h2></div><div class="setting-group"><div class="setting-row"><span>外观</span><select id="theme" aria-label="外观" onchange="saveSettings()"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div><div class="setting-row"><div>减少动效<p class="muted" style="font-size:10px">保留清晰的状态反馈</p></div><button id="reduce-motion" class="switch" role="switch" aria-label="减少动效" aria-checked="false" onclick="toggleMotion()"></button></div></div><div class="setting-group" style="padding-top:16px;padding-bottom:16px"><label>AI 网关</label><p id="backend-location" class="settings-status"></p><button class="outline full" onclick="checkConnection()">检测连接</button><p id="connection-status" class="settings-status" role="status"></p></div><p class="notice">保存在当前浏览器。清理数据前请导出 JSON 备份；备份可导入鸿蒙应用。</p><div class="handoff-entry"><button onclick="openHandoff()" style="padding-left:0;font-size:12px">关于与团队分工</button></div></section>
 </main><nav class="bottom-nav" aria-label="一级导航"><button class="nav-item active" data-page="home" onclick="switchPage('home')"><svg class="icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg>首页</button><button class="nav-item" data-page="diy" onclick="switchPage('diy')"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="9" width="6" height="6" rx="2"/><rect x="16" y="2" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/><path d="M8 12h4V5h4m-4 7v7h4"/></svg>DIY 导图</button><button class="nav-item" data-page="library" onclick="switchPage('library')"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h7v17H3Zm7 0h6v17h-6Zm6 1 4-1 4 16-4 1Z"/></svg>资料库</button><button class="nav-item" data-page="profile" onclick="switchPage('profile')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>个人</button></nav></div>
 <section id="study-overlay" class="study-overlay" role="dialog" aria-modal="true" aria-label="节点学习详情" hidden><header class="study-header"><h1 id="study-heading"></h1><button onclick="closeStudy()" aria-label="关闭学习详情">关闭 ×</button></header><div id="study-body" class="study-body"></div></section>
@@ -414,13 +414,13 @@ async function reviseFromChat() {
   }
 }
 // BEGIN GENERATED LIBRARY HELPERS
-const resourceVerification={"d2l":{"resourceId":"d2l","resourceType":"开放教材","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":"https://github.com/d2l-ai/d2l-en/blob/master/LICENSE-SAMPLECODE"},"thinkdsp":{"resourceId":"thinkdsp","resourceType":"开放教材","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":"https://github.com/AllenDowney/ThinkDSP/blob/master/LICENSE"},"missing":{"resourceId":"missing","resourceType":"开放课程","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"mit6006":{"resourceId":"mit6006","resourceType":"开放课程","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"cpalg":{"resourceId":"cpalg","resourceType":"开放文章","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"algpython":{"resourceId":"algpython","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"ostep":{"resourceId":"ostep","resourceType":"公开阅读资料","verifiedAt":"2026-11-23","access":"作者提供免费分章阅读；未认定教材有开放再分发许可。本轮 HTTP GET 200。","codeLicenseUrl":""},"xv6":{"resourceId":"xv6","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"kicad":{"resourceId":"kicad","resourceType":"开放文档","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"freertos":{"resourceId":"freertos","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"numpy":{"resourceId":"numpy","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"scipy":{"resourceId":"scipy","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""},"sympy":{"resourceId":"sympy","resourceType":"开源代码","verifiedAt":"2026-11-23","access":"免费公开访问；本轮 HTTP GET 200。系统浏览器与移动网络可用性需在设备上确认。","codeLicenseUrl":""}};
-const resourceLicenseUrls={"d2l":"https://github.com/d2l-ai/d2l-en#license-summary","thinkdsp":"https://github.com/AllenDowney/ThinkDSP#readme","missing":"https://missing.csail.mit.edu/license/","mit6006":"https://ocw.mit.edu/pages/privacy-and-terms-of-use/","cpalg":"https://github.com/cp-algorithms/cp-algorithms/blob/main/LICENSE","algpython":"https://github.com/TheAlgorithms/Python/blob/master/LICENSE.md","ostep":"https://pages.cs.wisc.edu/~remzi/OSTEP/","xv6":"https://github.com/mit-pdos/xv6-riscv/blob/riscv/LICENSE","kicad":"https://www.kicad.org/about/licenses/","freertos":"https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/LICENSE.md","numpy":"https://github.com/numpy/numpy/blob/main/LICENSE.txt","scipy":"https://github.com/scipy/scipy/blob/main/LICENSE.txt","sympy":"https://github.com/sympy/sympy/blob/master/LICENSE"};
+const resourceVerification={"mooc-cn":{"resourceId":"mooc-cn","resourceType":"高校课程平台","verifiedAt":"2026-12-02","access":"可浏览课程目录；学习、作业通常需登录，认证与部分课程可能收费，以具体课程页为准。","codeLicenseUrl":""},"xuetang-cn":{"resourceId":"xuetang-cn","resourceType":"高校课程平台","verifiedAt":"2026-12-02","access":"网站依赖 JavaScript；选课、学习和证书等服务可能需要登录或付费，以课程页说明为准。","codeLicenseUrl":""},"oiwiki-cn":{"resourceId":"oiwiki-cn","resourceType":"开放算法知识文档","verifiedAt":"2026-12-02","access":"中文内容可公开阅读；本应用只跳转原站。原站中的外链、代码托管或附加服务需另行确认。","codeLicenseUrl":""},"labuladong-cn":{"resourceId":"labuladong-cn","resourceType":"算法教程与练习平台","verifiedAt":"2026-12-02","access":"部分内容可公开阅读，部分课程、练习或服务需要账号或付费，以原站实时说明为准。","codeLicenseUrl":""},"nju-os-cn":{"resourceId":"nju-os-cn","resourceType":"公开课程与讲义","verifiedAt":"2026-12-02","access":"讲义与课程目录可公开阅读；此入口为明确标注的 2024 年课程归档，视频和实验外链分别遵循各自条件。","codeLicenseUrl":""},"openeuler-cn":{"resourceId":"openeuler-cn","resourceType":"操作系统公开文档","verifiedAt":"2026-12-02","access":"中文文档可公开访问；下载、社区账号和外链服务以原站说明为准。这里只链接文档，不采集原站全文。","codeLicenseUrl":""},"opengauss-cn":{"resourceId":"opengauss-cn","resourceType":"数据库公开文档","verifiedAt":"2026-12-02","access":"文档中心可公开访问；不同版本文档与云服务分别按原站条件使用。","codeLicenseUrl":""},"lceda-cn":{"resourceId":"lceda-cn","resourceType":"电子设计工具文档","verifiedAt":"2026-12-02","access":"文档可公开阅读；编辑器、云项目或增值功能可能需要登录并另有服务条件。","codeLicenseUrl":""},"rtthread-cn":{"resourceId":"rtthread-cn","resourceType":"嵌入式文档与开源系统","verifiedAt":"2026-12-02","access":"文档站依赖 JavaScript 加载目录和正文；公开文档与商业产品服务分别按原站条件使用。","codeLicenseUrl":"https://gitee.com/rtthread/rt-thread/blob/master/LICENSE"},"paddle-cn":{"resourceId":"paddle-cn","resourceType":"数值计算与框架文档","verifiedAt":"2026-12-02","access":"中文指南可公开阅读；在线算力、数据集、课程或模型服务可能需账号或另行计费。","codeLicenseUrl":"https://gitee.com/paddlepaddle/Paddle/blob/develop/LICENSE"},"mindspore-cn":{"resourceId":"mindspore-cn","resourceType":"数值计算与框架教程","verifiedAt":"2026-12-02","access":"中文教程可公开阅读；master 是持续更新文档，具体运行环境请对照所用框架版本。","codeLicenseUrl":"https://gitee.com/mindspore/mindspore/blob/master/LICENSE"},"modelscope-cn":{"resourceId":"modelscope-cn","resourceType":"模型社区与使用文档","verifiedAt":"2026-12-02","access":"站点依赖 JavaScript；下载模型、在线服务和部分功能需登录，算力与 API 条件以具体服务页为准。","codeLicenseUrl":""},"aliyun-bailian-cn":{"resourceId":"aliyun-bailian-cn","resourceType":"大模型平台官方文档","verifiedAt":"2026-12-02","access":"帮助文档可公开阅读；调用模型通常需云账号、有效凭据及按产品规则计费，不在本应用中代为开通服务。","codeLicenseUrl":""}};
+const resourceLicenseUrls={"mooc-cn":"https://www.icourse163.org/topics/mooc_privacy_service/","xuetang-cn":"https://www.xuetangx.com/","oiwiki-cn":"https://oi-wiki.org/","labuladong-cn":"https://labuladong.online/zh/terms/","nju-os-cn":"https://jyywiki.cn/OS/2024/","openeuler-cn":"https://www.openeuler.openatom.cn/zh/other/legal/","opengauss-cn":"https://opengauss.org/zh/legal/","lceda-cn":"https://prodocs.lceda.cn/cn/","rtthread-cn":"https://www.rt-thread.org/","paddle-cn":"https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html","mindspore-cn":"https://www.mindspore.cn/tutorials/zh-CN/master/index.html","modelscope-cn":"https://www.modelscope.cn/protocol/user_agreement","aliyun-bailian-cn":"https://help.aliyun.com/product/67275.html"};
 function findOpenResources(query, category) {
     const terms = query.trim().toLowerCase().split(/\s+/).filter((term)=>term.length > 0);
     return resources.filter((resource)=>{
         const matchesCategory = category === '全部' || resource.category === category;
-        const haystack = resource.title + ' ' + resource.description + ' ' + resource.source + ' ' + resource.category + ' ' + resource.kind + ' ' + resource.language + ' ' + resource.license + ' ' + resource.id + ' ' + resource.url;
+        const haystack = resource.title + ' ' + resource.description + ' ' + resource.source + ' ' + resource.category + ' ' + resource.kind + ' ' + resource.language + ' ' + resource.license + ' ' + resource.id + ' ' + resource.url + ' ' + resourceVerification[resource.id].access;
         return matchesCategory && terms.every((term)=>haystack.toLowerCase().includes(term));
     });
 }
@@ -430,147 +430,147 @@ function resourceTopic(resource) {
 // END GENERATED LIBRARY HELPERS
 const resources=[
   {
-    "id": "d2l",
-    "title": "动手学深度学习 · D2L",
-    "category": "开放教材",
-    "description": "将线性代数、神经网络与可运行实验连起来学习。适合按“数学基础 → 模型 → 训练 → 应用”整理知识。",
-    "url": "https://github.com/d2l-ai/d2l-en",
-    "source": "D2L 作者与 d2l-ai 官方仓库",
-    "language": "英语",
-    "kind": "开放教材与代码",
-    "license": "教材：CC BY-SA 4.0；示例与参考代码：modified MIT（见 LICENSE-SAMPLECODE，非标准 MIT）。第三方材料以各自声明为准。"
+    "id": "mooc-cn",
+    "title": "中国大学 MOOC · 工科课程",
+    "category": "课程平台",
+    "description": "按高校和学科查找高等数学、数据结构、计算机组成与电子电路课程。适合先确定课程，再按章节整理导图。",
+    "url": "https://www.icourse163.org/",
+    "source": "中国大学 MOOC 平台与入驻高校",
+    "language": "中文",
+    "kind": "高校课程平台",
+    "license": "课程、视频与课件以平台协议及授课方条款为准。公开浏览不代表允许下载、转载或再分发；不标为开源。"
   },
   {
-    "id": "thinkdsp",
-    "title": "Think DSP · 用 Python 学信号处理",
-    "category": "开放教材",
-    "description": "从波形、频谱到滤波和卷积，通过 Python 笔记本建立数字信号处理直觉。建议先掌握基础微积分。",
-    "url": "https://github.com/AllenDowney/ThinkDSP",
-    "source": "作者 Allen B. Downey 官方仓库",
-    "language": "英语",
-    "kind": "开放教材（限非商业）",
-    "license": "教材：CC BY-NC-SA 4.0（含非商业限制）；仓库配套软件：MIT（见 LICENSE）；教材与代码分别适用各自条款。"
+    "id": "xuetang-cn",
+    "title": "学堂在线 · 大学公开课程",
+    "category": "课程平台",
+    "description": "查找计算机、数学和工程类课程及专题。适合按先修知识、核心概念与练习顺序组织学习主题。",
+    "url": "https://www.xuetangx.com/",
+    "source": "学堂在线",
+    "language": "中文",
+    "kind": "高校课程平台",
+    "license": "以来源页条款及具体课程授权为准。未将平台课程认定为开放教材或开源代码，不自动下载或再分发。"
   },
   {
-    "id": "missing",
-    "title": "Missing Semester · 开发工具基础",
-    "category": "课程仓库",
-    "description": "补齐 Shell、Git、调试、自动化和命令行工具基础。适合整理一份可逐项练习的开发工具路线。",
-    "url": "https://github.com/missing-semester/missing-semester",
-    "source": "Missing Semester 课程团队官方仓库",
-    "language": "英语",
-    "kind": "开放课程（限非商业）",
-    "license": "官方许可页声明：课程内容、网站源码、讲义、练习和视频均为 CC BY-NC-SA 4.0；含非商业限制，不标为 OSI 软件开源许可。"
-  },
-  {
-    "id": "mit6006",
-    "title": "MIT 6.006 · 算法导论",
-    "category": "课程仓库",
-    "description": "本科算法课程，覆盖数据结构、排序、图和动态规划，提供讲义、作业与考试材料。",
-    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
-    "source": "MIT OpenCourseWare",
-    "language": "英语",
-    "kind": "开放课件（限非商业）",
-    "license": "OCW 课程材料：CC BY-NC-SA 4.0，另行标注及第三方内容除外；独立软件与外链代码以各自来源条款为准。"
-  },
-  {
-    "id": "cpalg",
-    "title": "CP-Algorithms · 算法知识手册",
+    "id": "oiwiki-cn",
+    "title": "OI Wiki · 算法与数据结构",
     "category": "算法",
-    "description": "按图论、字符串、数据结构、数论与几何组织的算法文章。适合复习算法之间的前置关系。",
-    "url": "https://cp-algorithms.com/",
-    "source": "CP-Algorithms 官方项目",
-    "language": "英语",
-    "kind": "开放技术文章",
-    "license": "文章正文：CC BY-SA 4.0（网站页脚明确声明）；代码片段的独立软件许可：以来源页条款为准，不推定为 MIT。"
+    "description": "中文算法知识目录，覆盖数组、栈、队列、图论、动态规划与数论。适合梳理概念、复杂度和算法前置关系。",
+    "url": "https://oi-wiki.org/",
+    "source": "OI Wiki 中文社区",
+    "language": "中文",
+    "kind": "开放算法知识文档",
+    "license": "页面声明内容在 CC BY-SA 4.0 和 SATA 条款下提供，附加条款亦可能适用。使用时核对原页声明，不简写为 MIT。"
   },
   {
-    "id": "algpython",
-    "title": "The Algorithms · Python 算法实现",
+    "id": "labuladong-cn",
+    "title": "labuladong · 算法学习路线",
     "category": "算法",
-    "description": "包含排序、搜索、图算法和数值算法的 Python 示例。适合对照概念阅读实现，再自行编写测试。",
-    "url": "https://github.com/TheAlgorithms/Python",
-    "source": "The Algorithms 官方组织仓库",
-    "language": "英语 / Python",
-    "kind": "开源代码",
-    "license": "仓库代码：MIT；不将该许可扩展到仓库链接的外部教材或第三方资源。"
+    "description": "从数组、链表和二叉树到动态规划的中文算法教程。适合对照代码、可视化思路与题型建立学习路线。",
+    "url": "https://labuladong.online/zh/algo/intro/quick-learning-plan/",
+    "source": "labuladong 算法笔记",
+    "language": "中文",
+    "kind": "算法教程与练习平台",
+    "license": "以网站使用条款为准；页面标注版权所有。公开可读内容不等于开源，付费内容与配套服务另遵原站约定。"
   },
   {
-    "id": "ostep",
-    "title": "OSTEP · 操作系统三大主题",
+    "id": "nju-os-cn",
+    "title": "南京大学 · 操作系统设计与实现",
     "category": "系统",
-    "description": "围绕虚拟化、并发与持久化讲解操作系统。作者提供分章免费在线阅读，可配合实验建立概念图。",
-    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
-    "source": "威斯康星大学麦迪逊分校 · 作者官网",
-    "language": "英语",
-    "kind": "免费在线教材（非开源认定）",
-    "license": "以来源页条款为准。已确认作者提供免费分章阅读，未据此认定教材具有开放再分发许可；实验代码需另查各仓库许可。"
+    "description": "蒋炎岩老师的操作系统课程，覆盖并发、虚拟化和持久化，并提供讲义与实验入口。适合掌握 C 语言后建立系统知识结构。",
+    "url": "https://jyywiki.cn/OS/2024/",
+    "source": "南京大学蒋炎岩 · 个人课程网站",
+    "language": "中文",
+    "kind": "公开课程与讲义",
+    "license": "课程页明确标注 CC BY-NC 4.0，包含署名与非商业限制。该声明不自动覆盖外链教材、视频及独立实验代码。"
   },
   {
-    "id": "xv6",
-    "title": "xv6 · RISC-V 教学操作系统",
+    "id": "openeuler-cn",
+    "title": "openEuler · Linux 系统文档",
     "category": "系统",
-    "description": "小型 Unix 风格教学系统，可沿进程、页表、系统调用与文件系统阅读源码。适合学过 C 语言后使用。",
-    "url": "https://github.com/mit-pdos/xv6-riscv",
-    "source": "MIT PDOS 官方仓库",
-    "language": "英语 / C",
-    "kind": "开源教学系统",
-    "license": "本仓库软件及随附文档：MIT 风格许可（见 LICENSE）；外部 xv6 教材与课程材料应另核条款。"
+    "description": "国内操作系统社区的中文文档中心，涵盖安装、系统管理、网络与开发。适合按系统组件和实际操作组织笔记。",
+    "url": "https://docs.openeuler.org/zh/",
+    "source": "openEuler 社区",
+    "language": "中文",
+    "kind": "操作系统公开文档",
+    "license": "文档与网站公开内容遵循社区法律声明及各文档自己的授权；操作系统中不同组件的开源许可分别核对，不统一推定为 Apache 或 GPL。"
   },
   {
-    "id": "kicad",
-    "title": "KiCad · 电路与 PCB 入门",
+    "id": "opengauss-cn",
+    "title": "openGauss · 数据库学习文档",
+    "category": "系统",
+    "description": "国产数据库社区的中文文档，涵盖 SQL、数据库安装、事务、索引与运维。适合将数据库概念与操作场景对应起来。",
+    "url": "https://docs.opengauss.org/zh/",
+    "source": "openGauss 社区",
+    "language": "中文",
+    "kind": "数据库公开文档",
+    "license": "网站内容以社区法律声明及具体文档授权为准；数据库源代码许可与网站内容许可分别核对，不将公开阅读等同于开源。"
+  },
+  {
+    "id": "lceda-cn",
+    "title": "嘉立创 EDA · 电路与 PCB 指南",
     "category": "电子",
-    "description": "官方文档包含原理图、PCB 布局与 SPICE 仿真指南，适合建立从元器件到电路板的学习路线。",
-    "url": "https://docs.kicad.org/",
-    "source": "KiCad 官方文档团队",
-    "language": "多语言（含中文）",
-    "kind": "开放文档与开源工具",
-    "license": "文档：GPL-3.0-or-later 或 CC BY 3.0-or-later 二选一；软件主体：GPL-3.0-or-later（另有第三方许可）；元件库另为 CC BY-SA 4.0，细节见官方库条款。"
+    "description": "官方中文指南覆盖原理图、PCB 编辑与仿真。适合按元器件、电路连接、布局布线和验证步骤建立工程导图。",
+    "url": "https://prodocs.lceda.cn/cn/",
+    "source": "嘉立创 EDA 官方文档",
+    "language": "中文",
+    "kind": "电子设计工具文档",
+    "license": "文档页标注版权所有；以来源页条款为准。公开阅读不代表可复制、镜像或再分发；用户项目和工具本身的条款分别核对。"
   },
   {
-    "id": "freertos",
-    "title": "FreeRTOS · 嵌入式实时内核",
+    "id": "rtthread-cn",
+    "title": "RT-Thread · 嵌入式系统文档",
     "category": "电子",
-    "description": "面向微控制器的实时内核，学习任务调度、队列、信号量与内存管理。适合在掌握 C 与单片机基础后阅读源码。",
-    "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
-    "source": "FreeRTOS 官方组织仓库",
-    "language": "英语 / C",
-    "kind": "开源嵌入式内核",
-    "license": "本内核仓库软件与随附文档：MIT（见 LICENSE.md）；外部文档、演示工程与硬件厂商组件需分别核对许可。"
+    "description": "国产实时操作系统的中文文档，覆盖线程调度、同步、设备与组件。适合结合单片机和 C 语言学习嵌入式系统。",
+    "url": "https://www.rt-thread.org/document/site/",
+    "source": "RT-Thread 官方文档团队",
+    "language": "中文",
+    "kind": "嵌入式文档与开源系统",
+    "license": "文档内容以来源页条款为准；RT-Thread 主仓库软件许可为 Apache-2.0，见独立 Gitee LICENSE。软件许可不自动延伸到所有文档和第三方组件。"
   },
   {
-    "id": "numpy",
-    "title": "NumPy · 数组与线性代数",
-    "category": "数值方法",
-    "description": "科学计算数组基础，覆盖广播、矩阵运算和随机采样。适合梳理数组形状、向量化与线性代数的关系。",
-    "url": "https://github.com/numpy/numpy",
-    "source": "NumPy 官方项目仓库",
-    "language": "英语 / Python",
-    "kind": "开源科学计算库",
-    "license": "仓库主许可：BSD-3-Clause；捆绑依赖及第三方代码须遵循各自声明。外部文档不自动套用代码许可。"
+    "id": "paddle-cn",
+    "title": "飞桨 · 张量与数值计算指南",
+    "category": "数值计算",
+    "description": "国产深度学习框架的中文指南，覆盖张量、自动微分、线性代数与训练。适合按数学概念、API 和实验步骤整理知识。",
+    "url": "https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html",
+    "source": "飞桨 PaddlePaddle 官方文档",
+    "language": "中文",
+    "kind": "数值计算与框架文档",
+    "license": "文档内容以来源页条款为准；Paddle 主仓库软件为 Apache-2.0，见独立 Gitee LICENSE。模型、数据集、示例与外部资料须分别核对授权。"
   },
   {
-    "id": "scipy",
-    "title": "SciPy · 数值计算工具箱",
-    "category": "数值方法",
-    "description": "包含优化、积分、插值、信号处理与线性代数算法，适合按“数学问题 → 数值方法 → 工具”组织知识。",
-    "url": "https://github.com/scipy/scipy",
-    "source": "SciPy 官方项目仓库",
-    "language": "英语 / Python",
-    "kind": "开源科学计算库",
-    "license": "仓库主许可：BSD-3-Clause；第三方组件需另查其许可。外链教程和文档不自动套用代码许可。"
+    "id": "mindspore-cn",
+    "title": "昇思 MindSpore · 科学计算与学习教程",
+    "category": "数值计算",
+    "description": "官方中文教程介绍张量、自动微分、模型训练及调试。可将数值运算、数学原理和可运行实验对应成导图。",
+    "url": "https://www.mindspore.cn/tutorials/zh-CN/master/index.html",
+    "source": "昇思 MindSpore 官方社区",
+    "language": "中文",
+    "kind": "数值计算与框架教程",
+    "license": "教程内容以来源页条款为准；MindSpore 主仓库软件为 Apache-2.0，见独立 Gitee LICENSE。文档、模型和数据集不自动套用代码许可。"
   },
   {
-    "id": "sympy",
-    "title": "SymPy · 符号数学与公式推导",
-    "category": "数值方法",
-    "description": "用于符号微积分、代数方程与矩阵运算。适合比较精确符号推导与浮点数值计算的适用场景。",
-    "url": "https://github.com/sympy/sympy",
-    "source": "SymPy 官方项目仓库",
-    "language": "英语 / Python",
-    "kind": "开源符号计算库",
-    "license": "仓库主许可：BSD-3-Clause；个别文件及第三方内容以各自声明为准。外部材料不自动适用代码许可。"
+    "id": "modelscope-cn",
+    "title": "魔搭 ModelScope · 模型应用文档",
+    "category": "人工智能",
+    "description": "国内模型社区的中文使用文档，介绍模型检索、推理、训练与部署入口。适合梳理大模型应用开发的基本流程。",
+    "url": "https://www.modelscope.cn/docs",
+    "source": "魔搭 ModelScope 社区",
+    "language": "中文",
+    "kind": "模型社区与使用文档",
+    "license": "以社区用户协议和具体模型、数据集的许可证为准。模型可下载或公开展示不代表可商用、再分发或无条件使用。"
+  },
+  {
+    "id": "aliyun-bailian-cn",
+    "title": "阿里云百炼 · 大模型应用开发",
+    "category": "人工智能",
+    "description": "国内云平台官方中文指南，介绍模型调用、提示词与应用开发。适合按请求、模型、响应和应用流程组织知识。",
+    "url": "https://help.aliyun.com/zh/model-studio/what-is-model-studio",
+    "source": "阿里云帮助中心",
+    "language": "中文",
+    "kind": "大模型平台官方文档",
+    "license": "以阿里云法律声明及产品服务条款为准。文档公开阅读不表示服务免费或内容开源；示例代码与模型的具体条款分别核对。"
   }
 ];
 let videos=[
@@ -770,7 +770,7 @@ function openResource(rid,video=false){
   const r=resources.find(r=>r.id===rid);if(!r)return;
   const meta=resourceVerification[r.id];
   const link=(label,url)=>`<a class="secondary external-resource" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  dialog(`<div class="row spread"><strong>资料详情</strong><button onclick="closeDialog()" style="color:var(--accent)">完成</button></div><div class="library-detail-body"><small>${esc(r.category)} · ${esc(r.language)}</small><h2>${esc(r.title)}</h2><small>${esc(r.kind)}</small><p class="resource-intro">${esc(r.description)}</p><div class="resource-detail-group"><h3>来源</h3><p>${esc(r.source)}</p><p class="resource-url">${esc(r.url)}</p>${link('打开原站',r.url)}<small>核验日期：${meta.verifiedAt}</small></div><div class="resource-detail-group"><h3>内容与代码许可</h3><p>${esc(r.license)}</p><small>${esc(meta.resourceType)}；以原站条款为准，非商业、署名与共享要求分别适用。</small>${link('查看许可依据',resourceLicenseUrls[r.id])}${meta.codeLicenseUrl?link('单独查看代码许可',meta.codeLicenseUrl):''}</div></div><button class="primary full" id="resource-topic">用作导图主题</button><small class="topic-boundary">仅使用标题与简介，不会读取原站全文。</small>`);
+  dialog(`<div class="row spread"><strong>资料详情</strong><button onclick="closeDialog()" style="color:var(--accent)">完成</button></div><div class="library-detail-body"><small>${esc(r.category)} · ${esc(r.language)}</small><h2>${esc(r.title)}</h2><small>${esc(r.kind)}</small><p class="resource-intro">${esc(r.description)}</p><div class="resource-detail-group"><h3>来源</h3><p>${esc(r.source)}</p><p class="resource-url">${esc(r.url)}</p>${link('打开原站',r.url)}<small>核验日期：${meta.verifiedAt}</small></div><div class="resource-detail-group"><h3>访问条件</h3><p>${esc(meta.access)}</p></div><div class="resource-detail-group"><h3>使用条款与代码许可</h3><p>${esc(r.license)}</p><small>${esc(meta.resourceType)}；公开阅读不代表可转载；具体授权以原站和各项目声明为准。</small>${link('查看来源条款',resourceLicenseUrls[r.id])}${meta.codeLicenseUrl?link('单独查看代码许可',meta.codeLicenseUrl):''}</div></div><button class="primary full" id="resource-topic">用作导图主题</button><small class="topic-boundary">仅使用标题与简介，不会读取原站全文。</small>`);
   $('#resource-topic').onclick=()=>{closeDialog();fillPrompt(resourceTopic(r));toast('已填入主题描述，未抓取原站全文')};
 }
 
@@ -1062,7 +1062,7 @@ function openExport(){dialog('<h2>把想法带走</h2><p>JSON 可恢复编辑；
 async function exportDoc(format){const name=current.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,60)||'FlowSpace';if(format==='json'){validate(current);const backup=new Blob([JSON.stringify({format:'flowspace-mindmap',version:1,document:current},null,2)],{type:'application/json'});if(backup.size>8*1024*1024)return toast('导图备份超过 8MB，请缩减超长对话或备注后重试');download(backup,name+'.json')}if(format==='markdown'){const lines=['# '+current.title,''];function visit(pid,depth){for(const n of current.nodes.filter(n=>n.parentId===pid).sort((a,b)=>a.order-b.order)){lines.push('  '.repeat(depth)+'- '+n.text);if(n.note)lines.push('  '.repeat(depth+1)+n.note);visit(n.id,depth+1)}}visit(current.rootId,0);download(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}),name+'.md')}if(format==='png'){try{const unfolded=clone(current);unfolded.nodes.forEach(n=>n.collapsed=false);drawMap2D(unfolded);const svg=$('#map-svg').cloneNode(true),fullBounds={...bounds};drawMap();const scale=Math.min(2,4096/Math.max(fullBounds.w,fullBounds.h));svg.setAttribute('width',fullBounds.w);svg.setAttribute('height',fullBounds.h);svg.setAttribute('viewBox',`${fullBounds.minX} ${fullBounds.minY} ${fullBounds.w} ${fullBounds.h}`);svg.querySelector('#map-transform').removeAttribute('transform');const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('x',fullBounds.minX);bg.setAttribute('y',fullBounds.minY);bg.setAttribute('width',fullBounds.w);bg.setAttribute('height',fullBounds.h);bg.setAttribute('fill',graphPaper());svg.insertBefore(bg,svg.firstChild);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片转换失败'));img.src=url});const canvas=document.createElement('canvas');canvas.width=Math.round(fullBounds.w*scale);canvas.height=Math.round(fullBounds.h*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG 编码失败');download(blob,name+'.png')}catch(e){return toast(e.message)}}closeDialog();toast('已准备导出，请查看浏览器下载')}
 function validate(doc){if(!doc||doc.schemaVersion!==1||!Array.isArray(doc.nodes)||!doc.nodes.length||doc.nodes.length>500)throw Error('JSON 文档格式无效（1–500 个节点）');if(typeof doc.title!=='string'||!doc.title.trim()||typeof doc.documentId!=='string'||!Number.isInteger(doc.revision)||doc.revision<0||!['right','down'].includes(doc.layout))throw Error('文档信息不完整');const ids=new Set();for(const n of doc.nodes){if(typeof n.id!=='string'||!/^[-A-Za-z0-9_]+$/.test(n.id)||ids.has(n.id)||typeof n.parentId!=='string'||typeof n.text!=='string'||!n.text.trim()||n.text.length>500||typeof n.note!=='string'||typeof n.collapsed!=='boolean'||!Number.isInteger(n.order))throw Error('节点格式无效或 ID 重复');ids.add(n.id)}const root=doc.nodes.find(n=>n.id===doc.rootId);if(!root||root.parentId!=='')throw Error('缺少合法根节点');for(const n of doc.nodes){let cur=n,depth=1,seen=new Set();while(cur.id!==doc.rootId){if(seen.has(cur.id))throw Error('导图包含循环');seen.add(cur.id);cur=doc.nodes.find(x=>x.id===cur.parentId);if(!cur)throw Error('节点没有连接到根');if(++depth>8)throw Error('导图最多支持 8 层')} }if(!Array.isArray(doc.messages)||typeof doc.sourceText!=='string'||!doc.messages.every(m=>m&&typeof m.id==='string'&&typeof m.role==='string'&&typeof m.content==='string'&&typeof m.createdAt==='string')||typeof doc.createdAt!=='string'||typeof doc.updatedAt!=='string')throw Error('来源与对话字段无效');if(doc.placement!==undefined&&!['auto','free'].includes(doc.placement))throw Error('布局模式 placement 无效');if(doc.positions!==undefined){if(!doc.positions||typeof doc.positions!=='object'||Array.isArray(doc.positions))throw Error('位置数据无效');const keys=Object.keys(doc.positions);if(keys.length>ids.size)throw Error('位置数据包含未知节点');for(const nodeId of keys){if(!ids.has(nodeId))throw Error('位置数据包含未知节点：'+nodeId);const pos=doc.positions[nodeId];if(!pos||typeof pos!=='object'||!Number.isFinite(pos.x)||!Number.isFinite(pos.y)||Math.abs(pos.x)>100000||Math.abs(pos.y)>100000)throw Error('位置坐标无效：'+nodeId)}}if(doc.links!==undefined){if(!Array.isArray(doc.links)||doc.links.length>500)throw Error('关系链接格式无效');for(const link of doc.links){if(!link||typeof link!=='object'||Array.isArray(link))throw Error('关系链接格式无效');if(typeof link.from!=='string'||!ids.has(link.from)||typeof link.to!=='string'||!ids.has(link.to))throw Error('关系链接引用了未知节点');if(link.from===link.to)throw Error('关系链接不能自环');if(typeof link.label!=='string'||link.label.length>40)throw Error('关系链接标签无效')}}return true}
 $('#import-file').onchange=async e=>{try{const file=e.target.files[0];if(!file||keepActiveDocument())return;if(file.size>8*1024*1024)throw Error('备份文件不能超过 8 MB');const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(data&&('format' in data||'document' in data)&&(data.format!=='flowspace-mindmap'||data.version!==1))throw Error('不支持的 FlowSpace 备份格式或版本');const doc=data&&data.format==='flowspace-mindmap'?data.document:data;validate(doc);doc.documentId='map_'+id();doc.revision=0;doc.createdAt=new Date().toISOString();doc.updatedAt=doc.createdAt;if(keepActiveDocument())return;setCurrent(doc);saveCurrent();switchPage('diy');toast('JSON 已恢复为新的导图')}catch(error){toast('恢复失败：'+error.message)}finally{e.target.value=''}};
-function openHandoff(){dialog(`<span class="tag">团队交接 · 四个一级页面</span><h2>把页面做完整，<br>把数据连起来。</h2><p>珍珠灰背景、石墨正文、靛蓝重点色；手机四栏导航。此预览展示布局与交互，最终交付为鸿蒙原生应用。</p><div class="handoff-block"><h3>01 首页 · 赵紫石</h3><p>自然语言/长文输入、示例、最近导图、工科学习视频。输入校验、空态、打开原站；主题与最近文档接公共数据。</p></div><div class="handoff-block"><h3>02 DIY 导图 · 黄崇杰</h3><p>可平移缩放的节点画布、手工编辑、撤销重做、布局与折叠。对话候选先预览再应用；取消或失败不破坏旧图。JSON、Markdown、完整 PNG 导出。</p></div><div class="handoff-block"><h3>03 资料库 · 陈珂睿</h3><p>工科开放/开源资源分类、搜索、详情、来源与许可、原站入口。用主题创建，不假装已抓取原站全文。</p></div><div class="handoff-block"><h3>04 个人 · 白长林</h3><p>本地导图搜索/打开/改名/删除、JSON 恢复、外观、减少动效、后端地址与真实连接检测。没有账号登录占位。</p></div><div class="handoff-block"><h3>公共工程 · 马兆坤</h3><p>统一领域模型、文档命令、SQLite、AI 后端与流式候选、集成构建和答辩。模型密钥仅留服务端，不放客户端或预览文件。</p></div><div class="notice">本预览：手工编辑、本地保存、备份恢复和导出真实可用；生成/对话为明确标注的固定规则演示，不能用于宣称真实 AI 已接入。原生应用验收另行记录。</div>`)}
+function openHandoff(){dialog(`<span class="tag">团队交接 · 四个一级页面</span><h2>把页面做完整，<br>把数据连起来。</h2><p>珍珠灰背景、石墨正文、靛蓝重点色；手机四栏导航。此预览展示布局与交互，最终交付为鸿蒙原生应用。</p><div class="handoff-block"><h3>01 首页 · 赵紫石</h3><p>自然语言/长文输入、示例、最近导图、工科学习视频。输入校验、空态、打开原站；主题与最近文档接公共数据。</p></div><div class="handoff-block"><h3>02 DIY 导图 · 黄崇杰</h3><p>可平移缩放的节点画布、手工编辑、撤销重做、布局与折叠。对话候选先预览再应用；取消或失败不破坏旧图。JSON、Markdown、完整 PNG 导出。</p></div><div class="handoff-block"><h3>03 资料库 · 陈珂睿</h3><p>国内中文学习资料分类、搜索、详情、来源与许可、原站入口。用主题创建，不假装已抓取原站全文。</p></div><div class="handoff-block"><h3>04 个人 · 白长林</h3><p>本地导图搜索/打开/改名/删除、JSON 恢复、外观、减少动效、后端地址与真实连接检测。没有账号登录占位。</p></div><div class="handoff-block"><h3>公共工程 · 马兆坤</h3><p>统一领域模型、文档命令、SQLite、AI 后端与流式候选、集成构建和答辩。模型密钥仅留服务端，不放客户端或预览文件。</p></div><div class="notice">本预览：手工编辑、本地保存、备份恢复和导出真实可用；生成/对话为明确标注的固定规则演示，不能用于宣称真实 AI 已接入。原生应用验收另行记录。</div>`)}
 
 function openExample() {
   if (keepActiveDocument()) return;
@@ -1186,8 +1186,8 @@ const RING = {
     title: '环形数组',
     summary: '数组长度固定为 6。提交后，非空时 start 指向逻辑队头，未满时 end 表示下一个可写位置。空和满都可能有 start = end，由 size 区分。',
     invariant: '在一次操作完成后，0 ≤ size ≤ 6，end = (start + size) % 6。向未满的环形数组两端插入为 O(1)。',
-    sourceTitle: 'cppreference · std::deque（标准双端队列接口参考）',
-    sourceUrl: 'https://en.cppreference.com/w/cpp/container/deque.html',
+    sourceTitle: 'OI Wiki · 队列与循环队列（概念参考）',
+    sourceUrl: 'https://oi-wiki.org/ds/queue/',
     code: [
         'static constexpr int N = 6;',
         'int a[N] = {4, 2, 3}, start = 0, size = 3;',
@@ -1311,8 +1311,8 @@ const QUEUE = {
     title: '队列 · 先进先出',
     summary: '从队尾入队，从队头出队。先进入的元素先离开，适合广度优先搜索与任务排队。',
     invariant: 'front 是最早尚未移除的元素。空队列不可读取或出队；底层容器与接口复杂度需分别确认。',
-    sourceTitle: 'cppreference · std::queue',
-    sourceUrl: 'https://en.cppreference.com/w/cpp/container/queue.html',
+    sourceTitle: 'OI Wiki · 队列（概念参考）',
+    sourceUrl: 'https://oi-wiki.org/ds/queue/',
     code: [
         'std::queue<int> q;',
         'q.push(1);',
@@ -1408,8 +1408,8 @@ const STACK = {
     title: '栈 · 后进先出',
     summary: '在栈顶压入与弹出。最后压入的元素最先离开，常见于括号匹配、深度优先搜索和撤销记录。',
     invariant: '只能通过栈顶访问元素。top() 读取，pop() 移除；两者都要求栈非空。',
-    sourceTitle: 'cppreference · std::stack',
-    sourceUrl: 'https://en.cppreference.com/w/cpp/container/stack.html',
+    sourceTitle: 'OI Wiki · 栈（概念参考）',
+    sourceUrl: 'https://oi-wiki.org/ds/stack/',
     code: [
         'std::stack<int> s;',
         's.push(1);',

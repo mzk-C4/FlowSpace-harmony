@@ -1,0 +1,292 @@
+[
+  {
+    "resourceId": "mooc-cn",
+    "purpose": "entry",
+    "url": "https://www.icourse163.org/",
+    "status": 200,
+    "finalUrl": "https://www.icourse163.org/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:28.305Z"
+  },
+  {
+    "resourceId": "mooc-cn",
+    "purpose": "license",
+    "url": "https://www.icourse163.org/topics/mooc_privacy_service/",
+    "status": 200,
+    "finalUrl": "https://www.icourse163.org/topics/mooc_privacy_service/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:28.304Z"
+  },
+  {
+    "resourceId": "xuetang-cn",
+    "purpose": "entry",
+    "url": "https://www.xuetangx.com/",
+    "status": 200,
+    "finalUrl": "https://www.xuetangx.com/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:29.151Z"
+  },
+  {
+    "resourceId": "xuetang-cn",
+    "purpose": "license",
+    "url": "https://www.xuetangx.com/",
+    "status": 200,
+    "finalUrl": "https://www.xuetangx.com/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:29.487Z"
+  },
+  {
+    "resourceId": "oiwiki-cn",
+    "purpose": "entry",
+    "url": "https://oi-wiki.org/",
+    "status": 200,
+    "finalUrl": "https://oi-wiki.org/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:32.448Z"
+  },
+  {
+    "resourceId": "oiwiki-cn",
+    "purpose": "license",
+    "url": "https://oi-wiki.org/",
+    "status": 200,
+    "finalUrl": "https://oi-wiki.org/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:34.357Z"
+  },
+  {
+    "resourceId": "labuladong-cn",
+    "purpose": "entry",
+    "url": "https://labuladong.online/zh/algo/intro/quick-learning-plan/",
+    "status": 200,
+    "finalUrl": "https://labuladong.online/zh/algo/intro/quick-learning-plan/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:35.467Z"
+  },
+  {
+    "resourceId": "labuladong-cn",
+    "purpose": "license",
+    "url": "https://labuladong.online/zh/terms/",
+    "status": 200,
+    "finalUrl": "https://labuladong.online/zh/terms/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:33.322Z"
+  },
+  {
+    "resourceId": "nju-os-cn",
+    "purpose": "entry",
+    "url": "https://jyywiki.cn/OS/2024/",
+    "status": 200,
+    "finalUrl": "https://jyywiki.cn/OS/2024/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:32.821Z"
+  },
+  {
+    "resourceId": "nju-os-cn",
+    "purpose": "license",
+    "url": "https://jyywiki.cn/OS/2024/",
+    "status": 200,
+    "finalUrl": "https://jyywiki.cn/OS/2024/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:32.822Z"
+  },
+  {
+    "resourceId": "openeuler-cn",
+    "purpose": "entry",
+    "url": "https://docs.openeuler.org/zh/",
+    "status": 200,
+    "finalUrl": "https://docs.openeuler.org/zh/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:36.796Z"
+  },
+  {
+    "resourceId": "openeuler-cn",
+    "purpose": "license",
+    "url": "https://www.openeuler.openatom.cn/zh/other/legal/",
+    "status": 200,
+    "finalUrl": "https://www.openeuler.openatom.cn/zh/other/legal/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:36.970Z"
+  },
+  {
+    "resourceId": "opengauss-cn",
+    "purpose": "entry",
+    "url": "https://docs.opengauss.org/zh/",
+    "status": 200,
+    "finalUrl": "https://docs.opengauss.org/zh/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:36.760Z"
+  },
+  {
+    "resourceId": "opengauss-cn",
+    "purpose": "license",
+    "url": "https://opengauss.org/zh/legal/",
+    "status": 200,
+    "finalUrl": "https://opengauss.org/zh/legal/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:37.202Z"
+  },
+  {
+    "resourceId": "lceda-cn",
+    "purpose": "entry",
+    "url": "https://prodocs.lceda.cn/cn/",
+    "status": 200,
+    "finalUrl": "https://prodocs.lceda.cn/cn/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:36.043Z"
+  },
+  {
+    "resourceId": "lceda-cn",
+    "purpose": "license",
+    "url": "https://prodocs.lceda.cn/cn/",
+    "status": 200,
+    "finalUrl": "https://prodocs.lceda.cn/cn/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:37.884Z"
+  },
+  {
+    "resourceId": "rtthread-cn",
+    "purpose": "entry",
+    "url": "https://www.rt-thread.org/document/site/",
+    "status": 200,
+    "finalUrl": "https://www.rt-thread.org/document/site/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:38.322Z"
+  },
+  {
+    "resourceId": "rtthread-cn",
+    "purpose": "license",
+    "url": "https://www.rt-thread.org/",
+    "status": 200,
+    "finalUrl": "https://www.rt-thread.org/",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:38.393Z"
+  },
+  {
+    "resourceId": "rtthread-cn",
+    "purpose": "code-license",
+    "url": "https://gitee.com/rtthread/rt-thread/blob/master/LICENSE",
+    "status": 200,
+    "finalUrl": "https://gitee.com/rtthread/rt-thread/blob/master/LICENSE",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:40.885Z"
+  },
+  {
+    "resourceId": "paddle-cn",
+    "purpose": "entry",
+    "url": "https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html",
+    "status": 200,
+    "finalUrl": "https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:38.538Z"
+  },
+  {
+    "resourceId": "paddle-cn",
+    "purpose": "license",
+    "url": "https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html",
+    "status": 200,
+    "finalUrl": "https://www.paddlepaddle.org.cn/documentation/docs/zh/guides/index_cn.html",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:41.833Z"
+  },
+  {
+    "resourceId": "paddle-cn",
+    "purpose": "code-license",
+    "url": "https://gitee.com/paddlepaddle/Paddle/blob/develop/LICENSE",
+    "status": 200,
+    "finalUrl": "https://gitee.com/paddlepaddle/Paddle/blob/develop/LICENSE",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:43.928Z"
+  },
+  {
+    "resourceId": "mindspore-cn",
+    "purpose": "entry",
+    "url": "https://www.mindspore.cn/tutorials/zh-CN/master/index.html",
+    "status": 200,
+    "finalUrl": "https://www.mindspore.cn/tutorials/zh-CN/master/index.html",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:41.613Z"
+  },
+  {
+    "resourceId": "mindspore-cn",
+    "purpose": "license",
+    "url": "https://www.mindspore.cn/tutorials/zh-CN/master/index.html",
+    "status": 200,
+    "finalUrl": "https://www.mindspore.cn/tutorials/zh-CN/master/index.html",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:41.676Z"
+  },
+  {
+    "resourceId": "mindspore-cn",
+    "purpose": "code-license",
+    "url": "https://gitee.com/mindspore/mindspore/blob/master/LICENSE",
+    "status": 200,
+    "finalUrl": "https://gitee.com/mindspore/mindspore/blob/master/LICENSE",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:44.671Z"
+  },
+  {
+    "resourceId": "modelscope-cn",
+    "purpose": "entry",
+    "url": "https://www.modelscope.cn/docs",
+    "status": 200,
+    "finalUrl": "https://www.modelscope.cn/docs",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:45.055Z"
+  },
+  {
+    "resourceId": "modelscope-cn",
+    "purpose": "license",
+    "url": "https://www.modelscope.cn/protocol/user_agreement",
+    "status": 200,
+    "finalUrl": "https://www.modelscope.cn/protocol/user_agreement",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:45.055Z"
+  },
+  {
+    "resourceId": "aliyun-bailian-cn",
+    "purpose": "entry",
+    "url": "https://help.aliyun.com/zh/model-studio/what-is-model-studio",
+    "status": 200,
+    "finalUrl": "https://help.aliyun.com/zh/model-studio/what-is-model-studio",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:46.227Z"
+  },
+  {
+    "resourceId": "aliyun-bailian-cn",
+    "purpose": "license",
+    "url": "https://help.aliyun.com/product/67275.html",
+    "status": 200,
+    "finalUrl": "https://help.aliyun.com/zh/product/67275.html",
+    "exitCode": 0,
+    "error": "",
+    "checkedAt": "2026-12-02T11:07:45.561Z"
+  }
+]

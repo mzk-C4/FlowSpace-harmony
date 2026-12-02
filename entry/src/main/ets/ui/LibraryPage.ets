@@ -70,9 +70,9 @@ export struct LibraryPage {
     }
     try {
       const result: promptAction.ActionMenuSuccessResponse = await this.getUIContext().getPromptAction().showActionMenu({
-        title: '内容与代码分别授权，请选择许可依据',
-        buttons: [{ text: '教材 / 内容许可', color: $r('app.color.fs_accent') },
-          { text: '配套代码许可', color: $r('app.color.fs_accent') }]
+        title: '请选择内容条款或软件代码许可',
+        buttons: [{ text: '内容条款', color: $r('app.color.fs_accent') },
+          { text: '软件代码许可', color: $r('app.color.fs_accent') }]
       });
       if (result.index === 0 || result.index === 1) this.openLicense(result.index === 1);
     } catch (_) { /* 系统取消菜单不打开链接，也不改变当前详情。 */ }
@@ -123,7 +123,7 @@ export struct LibraryPage {
     Column({ space: 12 }) {
       Column({ space: 6 }) {
         Text('资料库').fontSize(34).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
-        Text('工科开放资料与开源项目').fontSize(14).fontColor($r('app.color.fs_muted'))
+        Text('国内中文课程与工程学习资料').fontSize(14).fontColor($r('app.color.fs_muted'))
       }.alignItems(HorizontalAlign.Start).width('100%').padding({ bottom: 7 })
       Button({ type: ButtonType.Normal }) {
         Row({ space: 10 }) {
@@ -136,10 +136,10 @@ export struct LibraryPage {
         }.width('100%').padding(12)
       }.width('100%').height('auto').constraintSize({ minHeight: 58 }).padding(0).borderRadius(13)
         .backgroundColor($r('app.color.fs_soft')).onClick(() => this.onOpenLesson('ring'))
-      Search({ value: this.query, placeholder: '搜索主题、来源或许可' })
+      Search({ value: this.query, placeholder: '搜索主题、来源或访问条件' })
         .height(48).textFont({ size: 16 }).placeholderFont({ size: 16 }).fontColor($r('app.color.fs_text'))
         .backgroundColor($r('app.color.fs_surface')).borderRadius(13)
-        .accessibilityText('搜索资料，支持标题、主题、来源和许可')
+        .accessibilityText('搜索资料，支持标题、主题、来源、许可和访问条件')
         .onChange((value: string) => { this.query = value; this.filterResources(); })
       Row({ space: 4 }) {
       Scroll() {
@@ -221,12 +221,18 @@ export struct LibraryPage {
           }.width('100%').alignItems(HorizontalAlign.Start).padding(16)
             .backgroundColor($r('app.color.fs_surface')).borderRadius(16)
           Column({ space: 10 }) {
-            Text('内容与代码许可').fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
+            Text('访问条件').fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
+            Text(RESOURCE_VERIFICATION[this.selectedResource.id].access).fontSize(14).lineHeight(23)
+              .fontColor($r('app.color.fs_text')).width('100%')
+          }.width('100%').alignItems(HorizontalAlign.Start).padding(16)
+            .backgroundColor($r('app.color.fs_surface')).borderRadius(16)
+          Column({ space: 10 }) {
+            Text('使用条款与代码许可').fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
             Text(this.selectedResource.license).fontSize(14).lineHeight(23)
               .fontColor($r('app.color.fs_text')).copyOption(CopyOptions.LocalDevice).width('100%')
-            Text('以原站条款为准；非商业、署名与共享要求分别适用。')
+            Text('公开阅读不代表可转载；具体授权以原站和各项目声明为准。')
               .fontSize(12).lineHeight(19).fontColor($r('app.color.fs_muted'))
-            Button('查看许可依据', { type: ButtonType.Normal }).width('100%').height(46).fontSize(14)
+            Button('查看来源条款', { type: ButtonType.Normal }).width('100%').height(46).fontSize(14)
               .backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent')).borderRadius(11)
               .onClick(() => { this.chooseLicense(); })
           }.width('100%').alignItems(HorizontalAlign.Start).padding(16)
