@@ -8,7 +8,7 @@
 
 直接打开 [四页预览](docs/preview/index.html) 也可以离线编辑《信号与系统》示例和导入、导出备份。文件页与网关网页各自保存导图，可以用 JSON 备份在两边恢复。[网页操作说明](docs/preview/README.md)
 
-编辑器支持 2D/3D 视图，网页可自由摆放节点并查看跨分支关系示例。节点学习详情可保存说明、链接和代码，也可通过网关生成分步讲解。[画布说明](docs/preview/README.md) · [节点学习详情](docs/implementation/node-learning-result.md)
+编辑器使用美术馆图录式的 2.5D 画布：暖纸底、衬线根节点、编号分支和展签式叶子；拖动节点即可摆放，空白处平移，双指捏合或双击缩放，被挤开的节点会缓动让位，跨分支关系以虚线和标签显示。节点学习详情可保存说明、链接和代码，也可通过网关生成分步讲解。[画布说明](docs/preview/README.md) · [节点学习详情](docs/implementation/node-learning-result.md)
 
 ### 在电脑上用自己的模型
 

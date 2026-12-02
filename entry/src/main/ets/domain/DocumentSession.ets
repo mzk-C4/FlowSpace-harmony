@@ -26,6 +26,19 @@ function validateCanvasMetadata(doc: MindMapDocument, ids: Set<string>): void {
       requireText(link.label, '关系标签', 40, true);
     }
   }
+  const bends: Record<string, MindMapPosition> | undefined = doc.bends;
+  if (bends !== undefined) {
+    if (!bends || typeof bends !== 'object' || Array.isArray(bends)) throw new Error('连线弧度无效');
+    const keys: string[] = Object.keys(bends);
+    if (keys.length > 1000) throw new Error('连线弧度过多');
+    for (const key of keys) {
+      const parts: string[] = key.split('>');
+      if (parts.length !== 2 || !ids.has(parts[0]) || !ids.has(parts[1])) throw new Error('连线弧度引用了未知节点');
+      const bend: MindMapPosition = bends[key];
+      if (!bend || !Number.isFinite(bend.x) || !Number.isFinite(bend.y) ||
+        Math.abs(bend.x) > 100000 || Math.abs(bend.y) > 100000) throw new Error('连线弧度无效');
+    }
+  }
 }
 
 export function validateDocument(doc: MindMapDocument): void {
@@ -184,6 +197,16 @@ export class DocumentSession {
     if (next.links !== undefined) {
       next.links = next.links.filter((link: MindMapLink) => !removed.has(link.from) && !removed.has(link.to));
     }
+    if (next.bends !== undefined) {
+      const kept: string[] = [];
+      for (const key of Object.keys(next.bends)) {
+        const parts: string[] = key.split('>');
+        if (parts.length === 2 && !removed.has(parts[0]) && !removed.has(parts[1])) {
+          kept.push(JSON.stringify(key) + ':' + JSON.stringify(next.bends[key]));
+        }
+      }
+      next.bends = JSON.parse('{' + kept.join(',') + '}') as Record<string, MindMapPosition>;
+    }
     this.commit(next);
   }
 
@@ -196,6 +219,19 @@ export class DocumentSession {
     node.order = next.nodes.filter((item: MindMapNode) => item.parentId === parentId)
       .reduce((max: number, item: MindMapNode) => Math.max(max, item.order + 1), 0);
     this.node(next, parentId).collapsed = false;
+    this.commit(next);
+  }
+
+  moveNodes(positions: Record<string, MindMapPosition>): void {
+    const next: MindMapDocument = cloneDocument(this.document);
+    const merged: Record<string, MindMapPosition> = {};
+    const existing: Record<string, MindMapPosition> | undefined = next.positions;
+    if (existing !== undefined) {
+      for (const id of Object.keys(existing)) { merged[id] = existing[id]; }
+    }
+    for (const id of Object.keys(positions)) { merged[id] = positions[id]; }
+    next.placement = 'free';
+    next.positions = merged;
     this.commit(next);
   }
 

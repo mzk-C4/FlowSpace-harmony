@@ -91,6 +91,19 @@ test('optional free placement is validated, accepted and kept across model round
   assert.equal(candidate.document.placement, 'free');
 });
 
+test('connector bend offsets are validated against real edges', () => {
+  const doc = document();
+  doc.bends = { 'root>branch': { x: 24, y: -18 } };
+  assert.doesNotThrow(() => validateDocument(clone(doc)));
+  for (const mutate of [
+    d => d.bends = [],
+    d => d.bends['ghost>branch'] = { x: 1, y: 2 },
+    d => d.bends['root>branch'] = { x: '24', y: -18 },
+    d => d.bends['root>branch'] = { x: 100001, y: 0 },
+    d => d.bends = { 'root>branch': { x: 1, y: 2, z: 3 } }
+  ]) { const bad = clone(doc); mutate(bad); assert.throws(() => validateDocument(bad), /弧度/); }
+});
+
 test('relation links and coordinates are hidden from the model and pruned only for deleted nodes', async t => {
   const doc = document();
   doc.links = [{ from: 'root', to: 'branch', label: '包含' }, { from: 'branch', to: 'outside', label: '关联' }];

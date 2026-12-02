@@ -163,6 +163,7 @@ struct Index {
       else if (action.kind === 'edit') this.session.editNode(action.nodeId, action.text, action.note);
       else if (action.kind === 'remove') this.session.removeNode(action.nodeId);
       else if (action.kind === 'move') this.session.moveNode(action.nodeId, action.parentId);
+      else if (action.kind === 'canvas') this.session.moveNodes(action.positions || {});
       else if (action.kind === 'toggle') this.session.toggleCollapsed(action.nodeId);
       else if (action.kind === 'undo') this.session.undo();
       else if (action.kind === 'redo') this.session.redo();

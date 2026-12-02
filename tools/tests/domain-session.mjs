@@ -224,3 +224,20 @@ test('the offline signals example uses a validated backup and repeated opens are
   session.undo();
   assert.deepEqual(session.document.nodes, second.nodes);
 });
+
+test('canvas drag positions are merged, switch to free placement and undo atomically', () => {
+  const s = new DocumentSession(createDocument('中心'));
+  const child = s.addNode(s.document.rootId, '分支');
+  const revision = s.document.revision;
+  s.moveNodes({ [child]: { x: 120, y: 80 }, [s.document.rootId]: { x: 20, y: 10 } });
+  assert.equal(s.document.placement, 'free');
+  assert.deepEqual(s.document.positions[child], { x: 120, y: 80 });
+  assert.deepEqual(s.document.positions[s.document.rootId], { x: 20, y: 10 });
+  assert.equal(s.document.revision, revision + 1);
+  s.moveNodes({ [child]: { x: 200, y: 90 } });
+  assert.deepEqual(s.document.positions[s.document.rootId], { x: 20, y: 10 }, 'existing positions are preserved');
+  s.undo();
+  s.undo();
+  assert.equal(s.document.placement, undefined);
+  assert.equal(s.document.positions, undefined);
+});

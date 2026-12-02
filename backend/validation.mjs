@@ -10,7 +10,7 @@ const string = (value, name, max, allowEmpty = false) => {
 };
 export function validateDocument(doc, maxNodes = 500) {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('缺少导图文档');
-  keysOnly(doc, ['schemaVersion', 'documentId', 'title', 'revision', 'rootId', 'nodes', 'layout', 'sourceText', 'messages', 'createdAt', 'updatedAt', 'placement', 'positions', 'links'], 'document');
+  keysOnly(doc, ['schemaVersion', 'documentId', 'title', 'revision', 'rootId', 'nodes', 'layout', 'sourceText', 'messages', 'createdAt', 'updatedAt', 'placement', 'positions', 'links', 'bends'], 'document');
   if (doc.schemaVersion !== 1) fail('不支持的文档版本');
   string(doc.documentId, 'documentId', 128); string(doc.rootId, 'rootId', 128);
   string(doc.title, 'title', 200);
@@ -57,6 +57,19 @@ export function validateDocument(doc, maxNodes = 500) {
       if (typeof link.label !== 'string' || link.label.length > 40) fail('关系链接标签无效');
     }
   }
+  if (doc.bends !== undefined) {
+    if (!doc.bends || typeof doc.bends !== 'object' || Array.isArray(doc.bends)) fail('连线弧度数据无效');
+    const entries = Object.entries(doc.bends);
+    if (entries.length > 1000) fail('连线弧度数据过多');
+    for (const [key, bend] of entries) {
+      const parts = key.split('>');
+      if (parts.length !== 2 || !nodes.has(parts[0]) || !nodes.has(parts[1])) fail('连线弧度引用了未知节点');
+      if (!bend || typeof bend !== 'object' || Array.isArray(bend)) fail('连线弧度坐标无效');
+      keysOnly(bend, ['x', 'y'], '连线弧度');
+      if (!Number.isFinite(bend.x) || !Number.isFinite(bend.y) ||
+        Math.abs(bend.x) > 100000 || Math.abs(bend.y) > 100000) fail('连线弧度坐标无效');
+    }
+  }
   const root = nodes.get(doc.rootId);
   if (!root || root.parentId !== '') fail('根节点缺失或根节点父 ID 非空');
   for (const node of nodes.values()) {
@@ -79,6 +92,12 @@ export function restorePlacement(candidate, base) {
   }
   if (base.links) {
     candidate.document.links = base.links.filter(link => ids.has(link.from) && ids.has(link.to));
+  }
+  if (base.bends) {
+    candidate.document.bends = Object.fromEntries(Object.entries(base.bends).filter(([key]) => {
+      const parts = key.split('>');
+      return parts.length === 2 && ids.has(parts[0]) && ids.has(parts[1]);
+    }));
   }
   return candidate;
 }
