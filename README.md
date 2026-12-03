@@ -54,6 +54,12 @@ npm run preview:native -- -ColorMode dark
 
 ## 安装到手机
 
+### HarmonyOS 4.3.0 兼容版
+
+下载签名 APK 并用手机的「文件管理」打开安装。兼容版包含四个页面，导图保存在本机，AI 网关地址可在「个人」里设置。[安装包下载](https://github.com/mzk-C4/FlowSpace-harmony/releases) · [兼容包构建与安装](compat/android/README.md)
+
+### HarmonyOS API 24 版
+
 需要 API 24 或更高的鸿蒙手机、开启并授权 USB 调试，以及本应用 `com.mzk.flowspace` 的合法调试签名。公开构建产物为 unsigned HAP。本机签名工程里的证书与配置保留在仓库外。
 
 ```powershell

@@ -84,7 +84,7 @@
   </div>
 </section>
 <section id="page-library" class="page" aria-label="资料库" hidden><div class="page-title"><h1>资料库</h1><p class="sub">国内中文课程与工程学习资料</p></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="resource-search" placeholder="搜索主题、来源或访问条件" aria-label="搜索资料" oninput="renderResources()"></div><div id="resource-chips" class="chips" role="group" aria-label="资料分类" style="margin-bottom:8px"></div><div class="row spread resource-count"><small id="resource-count" aria-live="polite"></small><button id="resource-reset" onclick="resetResources()">重置</button></div><button class="secondary full" style="margin:0 0 16px" onclick="openStudy('ring')">知识动态讲解 · 查看示例 ↗</button><div id="resource-list"></div><p class="notice">公开阅读不等于开源。详情中可查看来源与许可。</p></section>
-<section id="page-profile" class="page" aria-label="个人" hidden><h1 class="profile-heading">个人</h1><div class="profile-hero"><div class="avatar"><svg class="icon" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div><h2>本地空间</h2><p class="muted" id="profile-meta">本地保存，无需登录</p></div></div><div class="section-head" style="margin-top:8px"><h2>我的导图</h2><button onclick="document.getElementById('import-file').click()">导入备份</button></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="document-search" aria-label="搜索我的导图" placeholder="查找一个想法" oninput="renderDocuments()"></div><div id="document-list"></div><div class="section-head"><h2>偏好与连接</h2></div><div class="setting-group"><div class="setting-row"><span>外观</span><select id="theme" aria-label="外观" onchange="saveSettings()"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div><div class="setting-row"><div>减少动效<p class="muted" style="font-size:10px">保留清晰的状态反馈</p></div><button id="reduce-motion" class="switch" role="switch" aria-label="减少动效" aria-checked="false" onclick="toggleMotion()"></button></div></div><div class="setting-group" style="padding-top:16px;padding-bottom:16px"><label>AI 网关</label><p id="backend-location" class="settings-status"></p><button class="outline full" onclick="checkConnection()">检测连接</button><p id="connection-status" class="settings-status" role="status"></p></div><p class="notice">保存在当前浏览器。清理数据前请导出 JSON 备份；备份可导入鸿蒙应用。</p><div class="handoff-entry"><button onclick="openHandoff()" style="padding-left:0;font-size:12px">关于与团队分工</button></div></section>
+<section id="page-profile" class="page" aria-label="个人" hidden><h1 class="profile-heading">个人</h1><div class="profile-hero"><div class="avatar"><svg class="icon" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div><h2>本地空间</h2><p class="muted" id="profile-meta">本地保存，无需登录</p></div></div><div class="section-head" style="margin-top:8px"><h2>我的导图</h2><button onclick="openBackupPicker()">导入备份</button></div><div class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="document-search" aria-label="搜索我的导图" placeholder="查找一个想法" oninput="renderDocuments()"></div><div id="document-list"></div><div class="section-head"><h2>偏好与连接</h2></div><div class="setting-group"><div class="setting-row"><span>外观</span><select id="theme" aria-label="外观" onchange="saveSettings()"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div><div class="setting-row"><div>减少动效<p class="muted" style="font-size:10px">保留清晰的状态反馈</p></div><button id="reduce-motion" class="switch" role="switch" aria-label="减少动效" aria-checked="false" onclick="toggleMotion()"></button></div></div><div class="setting-group" style="padding-top:16px;padding-bottom:16px"><label>AI 网关</label><p id="backend-location" class="settings-status"></p><button class="outline full" onclick="checkConnection()">检测连接</button><p id="connection-status" class="settings-status" role="status"></p></div><p class="notice">保存在当前浏览器。清理数据前请导出 JSON 备份；备份可导入鸿蒙应用。</p><div class="handoff-entry"><button onclick="openHandoff()" style="padding-left:0;font-size:12px">关于与团队分工</button></div></section>
 </main><nav class="bottom-nav" aria-label="一级导航"><button class="nav-item active" data-page="home" onclick="switchPage('home')"><svg class="icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg>首页</button><button class="nav-item" data-page="diy" onclick="switchPage('diy')"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="9" width="6" height="6" rx="2"/><rect x="16" y="2" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/><path d="M8 12h4V5h4m-4 7v7h4"/></svg>DIY 导图</button><button class="nav-item" data-page="library" onclick="switchPage('library')"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h7v17H3Zm7 0h6v17h-6Zm6 1 4-1 4 16-4 1Z"/></svg>资料库</button><button class="nav-item" data-page="profile" onclick="switchPage('profile')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>个人</button></nav></div>
 <section id="study-overlay" class="study-overlay" role="dialog" aria-modal="true" aria-label="节点学习详情" hidden><header class="study-header"><h1 id="study-heading"></h1><button onclick="closeStudy()" aria-label="关闭学习详情">关闭 ×</button></header><div id="study-body" class="study-body"></div></section>
 <dialog class="dialog" id="dialog"><div id="dialog-content"></div></dialog><input id="import-file" type="file" accept="application/json,.json" hidden><div id="toast" class="toast" role="status" hidden></div>
@@ -202,7 +202,10 @@ const NATIVE_EXAMPLE = {
 function seedDoc(){const d=makeDoc('数据结构 · 线性结构','演示样例：比较数组、链表、栈和队列。');for(const [name,items]of [['数组',['连续存储','按下标访问']],['链表',['节点与指针','灵活插入删除']],['栈与队列',['栈：后进先出','队列：先进先出']]]){const p=append(d,d.rootId,name);items.forEach(s=>append(d,p,s))}return d}
 let docs=storageGet('flowspace.preview.documents',null);if(!Array.isArray(docs))docs=[seedDoc()];
 let settings=storageGet('flowspace.preview.settings',{themeMode:'system',reduceMotion:false});let current=docs.length?clone(docs[0]):makeDoc('新的想法'),selected=current.rootId,page='home',past=[],future=[],candidate=null,filter='全部',zoom=1,pan={x:0,y:0},bounds={w:800,h:500};
+const platform = window.FlowSpacePlatform;
 const gatewayOrigin = ['http:', 'https:'].includes(window.location?.protocol) ? window.location.origin : '';
+const storedOn = platform ? '本机' : '此浏览器';
+const requestGateway = (path, options) => platform ? platform.fetchGateway(path, options) : fetch(path, options);
 const inputLimit = 20000;
 let gatewayStatus = { message: '', model: '', configured: false };
 let activeGeneration = null;
@@ -322,7 +325,7 @@ async function readCandidate(response, onProgress) {
 async function requestCandidate(request, operation) {
   const timer = setTimeout(() => operation.controller.abort(), 135000);
   try {
-    const response = await fetch('/api/mindmaps/generate', {
+    const response = await requestGateway('/api/mindmaps/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
       body: JSON.stringify(request), signal: operation.controller.signal
     });
@@ -679,7 +682,7 @@ $('#generate-form').onsubmit = event => { event.preventDefault(); void generateF
 $('#chat-form').onsubmit = event => { event.preventDefault(); void reviseFromChat(); };
 $('#cancel-create').onclick = cancelGeneration;
 $('#cancel-revise').onclick = cancelGeneration;
-function saveCurrent(){current.updatedAt=new Date().toISOString();const i=docs.findIndex(d=>d.documentId===current.documentId);if(i>=0)docs[i]=clone(current);else docs.unshift(clone(current));docs.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));storageSet('flowspace.preview.documents',docs);$('#map-status').textContent=saveError?'保存失败 · 请导出 JSON':'已保存在此浏览器 · r'+current.revision}
+function saveCurrent(){current.updatedAt=new Date().toISOString();const i=docs.findIndex(d=>d.documentId===current.documentId);if(i>=0)docs[i]=clone(current);else docs.unshift(clone(current));docs.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));storageSet('flowspace.preview.documents',docs);$('#map-status').textContent=saveError?'保存失败 · 请导出 JSON':'已保存在' + storedOn + ' · r'+current.revision}
 function applyEdit(edit) {
   if (candidate) { toast('请先应用或放弃当前候选。'); return false; }
   const before = clone(current), previousSelection = selected;
@@ -787,7 +790,7 @@ function renderEditor() {
   const view = shownDocument();
   $('#map-title').textContent = view.title;
   $('#map-status').textContent = view !== current ? '候选预览 · 未应用' : saveError ?
-    '保存失败 · 请导出 JSON' : docs.some(doc => doc.documentId === current.documentId) ? '已保存在此浏览器 · r' + current.revision : '尚未保存';
+    '保存失败 · 请导出 JSON' : docs.some(doc => doc.documentId === current.documentId) ? '已保存在' + storedOn + ' · r' + current.revision : '尚未保存';
   $('#selected-label').textContent = selectedNode(view).text;
   $('#undo').disabled = !!candidate || !past.length;
   $('#redo').disabled = !!candidate || !future.length;
@@ -1033,17 +1036,26 @@ function saveSettings() {
   applyTheme();
   toast('偏好已保存');
 }
-function applyTheme(){document.documentElement.dataset.theme=settings.themeMode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):settings.themeMode;document.documentElement.classList.toggle('reduce-motion',settings.reduceMotion);$('#theme').value=settings.themeMode;$('#reduce-motion').setAttribute('aria-checked',String(settings.reduceMotion));if(page==='diy')drawMap()}
+function applyTheme() {
+  const systemDark = platform?.isSystemDark() ?? matchMedia('(prefers-color-scheme: dark)').matches;
+  const mode = settings.themeMode === 'system' ? (systemDark ? 'dark' : 'light') : settings.themeMode;
+  document.documentElement.dataset.theme = mode;
+  platform?.setDark(mode === 'dark');
+  document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion);
+  $('#theme').value = settings.themeMode;
+  $('#reduce-motion').setAttribute('aria-checked', String(settings.reduceMotion));
+  if (page === 'diy') drawMap();
+}
 function toggleMotion(){settings.reduceMotion=!settings.reduceMotion;storageSet('flowspace.preview.settings',settings);applyTheme()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(settings.themeMode==='system')applyTheme()});
 async function checkConnection() {
   const status = $('#connection-status');
-  $('#backend-location').textContent = gatewayOrigin || '请从本机网关打开生成页面。';
+  $('#backend-location').textContent = platform?.gatewayAddress() || gatewayOrigin || '请从本机网关打开生成页面。';
   if (!gatewayOrigin) { status.textContent = '离线打开'; return; }
   status.textContent = '正在检查网关…';
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 7000);
   try {
-    const response = await fetch('/api/health', { signal: controller.signal });
+    const response = await requestGateway('/api/health', { signal: controller.signal });
     if (!response.ok) throw Error('HTTP ' + response.status);
     const data = await response.json();
     if (typeof data.configured !== 'boolean') throw Error('状态接口返回格式不正确');
@@ -1057,11 +1069,53 @@ async function checkConnection() {
     renderGenerationControls();
   }
 }
-function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function download(blob, name) {
+  if (platform) {
+    platform.saveFile(blob, name).catch(error => toast(error.message));
+    return;
+  }
+  const anchor = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function openExport(){dialog('<h2>把想法带走</h2><p>JSON 可恢复编辑；Markdown 适合继续整理；PNG 导出完整导图。</p><div style="display:grid;gap:10px;margin-top:18px"><button class="outline" onclick="exportDoc(\'json\')">JSON · 可编辑备份</button><button class="outline" onclick="exportDoc(\'markdown\')">Markdown · 层级大纲</button><button class="primary" onclick="exportDoc(\'png\')">PNG · 完整导图图片</button></div>')}
-async function exportDoc(format){const name=current.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,60)||'FlowSpace';if(format==='json'){validate(current);const backup=new Blob([JSON.stringify({format:'flowspace-mindmap',version:1,document:current},null,2)],{type:'application/json'});if(backup.size>8*1024*1024)return toast('导图备份超过 8MB，请缩减超长对话或备注后重试');download(backup,name+'.json')}if(format==='markdown'){const lines=['# '+current.title,''];function visit(pid,depth){for(const n of current.nodes.filter(n=>n.parentId===pid).sort((a,b)=>a.order-b.order)){lines.push('  '.repeat(depth)+'- '+n.text);if(n.note)lines.push('  '.repeat(depth+1)+n.note);visit(n.id,depth+1)}}visit(current.rootId,0);download(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}),name+'.md')}if(format==='png'){try{const unfolded=clone(current);unfolded.nodes.forEach(n=>n.collapsed=false);drawMap2D(unfolded);const svg=$('#map-svg').cloneNode(true),fullBounds={...bounds};drawMap();const scale=Math.min(2,4096/Math.max(fullBounds.w,fullBounds.h));svg.setAttribute('width',fullBounds.w);svg.setAttribute('height',fullBounds.h);svg.setAttribute('viewBox',`${fullBounds.minX} ${fullBounds.minY} ${fullBounds.w} ${fullBounds.h}`);svg.querySelector('#map-transform').removeAttribute('transform');const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('x',fullBounds.minX);bg.setAttribute('y',fullBounds.minY);bg.setAttribute('width',fullBounds.w);bg.setAttribute('height',fullBounds.h);bg.setAttribute('fill',graphPaper());svg.insertBefore(bg,svg.firstChild);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片转换失败'));img.src=url});const canvas=document.createElement('canvas');canvas.width=Math.round(fullBounds.w*scale);canvas.height=Math.round(fullBounds.h*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG 编码失败');download(blob,name+'.png')}catch(e){return toast(e.message)}}closeDialog();toast('已准备导出，请查看浏览器下载')}
+async function exportDoc(format){const name=current.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,60)||'FlowSpace';if(format==='json'){validate(current);const backup=new Blob([JSON.stringify({format:'flowspace-mindmap',version:1,document:current},null,2)],{type:'application/json'});if(backup.size>8*1024*1024)return toast('导图备份超过 8MB，请缩减超长对话或备注后重试');download(backup,name+'.json')}if(format==='markdown'){const lines=['# '+current.title,''];function visit(pid,depth){for(const n of current.nodes.filter(n=>n.parentId===pid).sort((a,b)=>a.order-b.order)){lines.push('  '.repeat(depth)+'- '+n.text);if(n.note)lines.push('  '.repeat(depth+1)+n.note);visit(n.id,depth+1)}}visit(current.rootId,0);download(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}),name+'.md')}if(format==='png'){try{const unfolded=clone(current);unfolded.nodes.forEach(n=>n.collapsed=false);drawMap2D(unfolded);const svg=$('#map-svg').cloneNode(true),fullBounds={...bounds};drawMap();const scale=Math.min(2,4096/Math.max(fullBounds.w,fullBounds.h));svg.setAttribute('width',fullBounds.w);svg.setAttribute('height',fullBounds.h);svg.setAttribute('viewBox',`${fullBounds.minX} ${fullBounds.minY} ${fullBounds.w} ${fullBounds.h}`);svg.querySelector('#map-transform').removeAttribute('transform');const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('x',fullBounds.minX);bg.setAttribute('y',fullBounds.minY);bg.setAttribute('width',fullBounds.w);bg.setAttribute('height',fullBounds.h);bg.setAttribute('fill',graphPaper());svg.insertBefore(bg,svg.firstChild);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图片转换失败'));img.src=url});const canvas=document.createElement('canvas');canvas.width=Math.round(fullBounds.w*scale);canvas.height=Math.round(fullBounds.h*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG 编码失败');download(blob,name+'.png')}catch(e){return toast(e.message)}}closeDialog();if(!platform)toast('已准备导出，请查看浏览器下载')}
 function validate(doc){if(!doc||doc.schemaVersion!==1||!Array.isArray(doc.nodes)||!doc.nodes.length||doc.nodes.length>500)throw Error('JSON 文档格式无效（1–500 个节点）');if(typeof doc.title!=='string'||!doc.title.trim()||typeof doc.documentId!=='string'||!Number.isInteger(doc.revision)||doc.revision<0||!['right','down'].includes(doc.layout))throw Error('文档信息不完整');const ids=new Set();for(const n of doc.nodes){if(typeof n.id!=='string'||!/^[-A-Za-z0-9_]+$/.test(n.id)||ids.has(n.id)||typeof n.parentId!=='string'||typeof n.text!=='string'||!n.text.trim()||n.text.length>500||typeof n.note!=='string'||typeof n.collapsed!=='boolean'||!Number.isInteger(n.order))throw Error('节点格式无效或 ID 重复');ids.add(n.id)}const root=doc.nodes.find(n=>n.id===doc.rootId);if(!root||root.parentId!=='')throw Error('缺少合法根节点');for(const n of doc.nodes){let cur=n,depth=1,seen=new Set();while(cur.id!==doc.rootId){if(seen.has(cur.id))throw Error('导图包含循环');seen.add(cur.id);cur=doc.nodes.find(x=>x.id===cur.parentId);if(!cur)throw Error('节点没有连接到根');if(++depth>8)throw Error('导图最多支持 8 层')} }if(!Array.isArray(doc.messages)||typeof doc.sourceText!=='string'||!doc.messages.every(m=>m&&typeof m.id==='string'&&typeof m.role==='string'&&typeof m.content==='string'&&typeof m.createdAt==='string')||typeof doc.createdAt!=='string'||typeof doc.updatedAt!=='string')throw Error('来源与对话字段无效');if(doc.placement!==undefined&&!['auto','free'].includes(doc.placement))throw Error('布局模式 placement 无效');if(doc.positions!==undefined){if(!doc.positions||typeof doc.positions!=='object'||Array.isArray(doc.positions))throw Error('位置数据无效');const keys=Object.keys(doc.positions);if(keys.length>ids.size)throw Error('位置数据包含未知节点');for(const nodeId of keys){if(!ids.has(nodeId))throw Error('位置数据包含未知节点：'+nodeId);const pos=doc.positions[nodeId];if(!pos||typeof pos!=='object'||!Number.isFinite(pos.x)||!Number.isFinite(pos.y)||Math.abs(pos.x)>100000||Math.abs(pos.y)>100000)throw Error('位置坐标无效：'+nodeId)}}if(doc.links!==undefined){if(!Array.isArray(doc.links)||doc.links.length>500)throw Error('关系链接格式无效');for(const link of doc.links){if(!link||typeof link!=='object'||Array.isArray(link))throw Error('关系链接格式无效');if(typeof link.from!=='string'||!ids.has(link.from)||typeof link.to!=='string'||!ids.has(link.to))throw Error('关系链接引用了未知节点');if(link.from===link.to)throw Error('关系链接不能自环');if(typeof link.label!=='string'||link.label.length>40)throw Error('关系链接标签无效')}}return true}
-$('#import-file').onchange=async e=>{try{const file=e.target.files[0];if(!file||keepActiveDocument())return;if(file.size>8*1024*1024)throw Error('备份文件不能超过 8 MB');const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(data&&('format' in data||'document' in data)&&(data.format!=='flowspace-mindmap'||data.version!==1))throw Error('不支持的 FlowSpace 备份格式或版本');const doc=data&&data.format==='flowspace-mindmap'?data.document:data;validate(doc);doc.documentId='map_'+id();doc.revision=0;doc.createdAt=new Date().toISOString();doc.updatedAt=doc.createdAt;if(keepActiveDocument())return;setCurrent(doc);saveCurrent();switchPage('diy');toast('JSON 已恢复为新的导图')}catch(error){toast('恢复失败：'+error.message)}finally{e.target.value=''}};
+function openBackupPicker() {
+  if (keepActiveDocument()) return;
+  if (platform) platform.openBackup();
+  else $('#import-file').click();
+}
+async function importBackup(file) {
+  if (!file || keepActiveDocument()) return;
+  try {
+    if (file.size > 8 * 1024 * 1024) throw Error('备份文件不能超过 8 MB');
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+    if (data && ('format' in data || 'document' in data) && (data.format !== 'flowspace-mindmap' || data.version !== 1)) {
+      throw Error('不支持的 FlowSpace 备份格式或版本');
+    }
+    const doc = data && data.format === 'flowspace-mindmap' ? data.document : data;
+    validate(doc);
+    doc.documentId = 'map_' + id();
+    doc.revision = 0;
+    doc.createdAt = new Date().toISOString();
+    doc.updatedAt = doc.createdAt;
+    if (keepActiveDocument()) return;
+    setCurrent(doc);
+    saveCurrent();
+    switchPage('diy');
+    toast('JSON 已恢复为新的导图');
+  } catch (error) {
+    toast('恢复失败：' + error.message);
+  }
+}
+$('#import-file').onchange = async event => {
+  try { await importBackup(event.target.files[0]); }
+  finally { event.target.value = ''; }
+};
 function openHandoff(){dialog(`<span class="tag">团队交接 · 四个一级页面</span><h2>把页面做完整，<br>把数据连起来。</h2><p>珍珠灰背景、石墨正文、靛蓝重点色；手机四栏导航。此预览展示布局与交互，最终交付为鸿蒙原生应用。</p><div class="handoff-block"><h3>01 首页 · 赵紫石</h3><p>自然语言/长文输入、示例、最近导图、工科学习视频。输入校验、空态、打开原站；主题与最近文档接公共数据。</p></div><div class="handoff-block"><h3>02 DIY 导图 · 黄崇杰</h3><p>可平移缩放的节点画布、手工编辑、撤销重做、布局与折叠。对话候选先预览再应用；取消或失败不破坏旧图。JSON、Markdown、完整 PNG 导出。</p></div><div class="handoff-block"><h3>03 资料库 · 陈珂睿</h3><p>国内中文学习资料分类、搜索、详情、来源与许可、原站入口。用主题创建，不假装已抓取原站全文。</p></div><div class="handoff-block"><h3>04 个人 · 白长林</h3><p>本地导图搜索/打开/改名/删除、JSON 恢复、外观、减少动效、后端地址与真实连接检测。没有账号登录占位。</p></div><div class="handoff-block"><h3>公共工程 · 马兆坤</h3><p>统一领域模型、文档命令、SQLite、AI 后端与流式候选、集成构建和答辩。模型密钥仅留服务端，不放客户端或预览文件。</p></div><div class="notice">本预览：手工编辑、本地保存、备份恢复和导出真实可用；生成/对话为明确标注的固定规则演示，不能用于宣称真实 AI 已接入。原生应用验收另行记录。</div>`)}
 
 function openExample() {
@@ -1580,7 +1634,7 @@ async function generateStudy(){
  const controller=new AbortController();studyController=controller;s.error='';renderStudy();
  const request={requestId:'lesson-'+id(),documentId:s.documentId,nodeId:s.nodeId,baseRevision:s.generationRevision,topic:s.title,instruction:s.instruction,context:s.note.text,code:s.note.study.code,links:s.note.study.links};
  const timeout=setTimeout(()=>controller.abort(),180000);
- try{const response=await fetch('/api/lessons/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:controller.signal});
+ try{const response=await requestGateway('/api/lessons/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:controller.signal});
  const raw=await response.text();if(raw.length>131072)throw Error('讲解响应过大');const data=JSON.parse(raw);
  if(!response.ok)throw Error(data.message||'生成失败：HTTP '+response.status);
  if(data.requestId!==request.requestId||data.documentId!==request.documentId||data.nodeId!==request.nodeId||data.baseRevision!==request.baseRevision)throw Error('返回结果不属于当前节点版本');
