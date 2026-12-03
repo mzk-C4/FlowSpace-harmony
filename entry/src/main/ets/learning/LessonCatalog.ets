@@ -6,8 +6,8 @@ const RING: VisualLesson = {
   id: 'ring', kind: 'array', title: '环形数组',
   summary: '数组长度固定为 6。提交后，非空时 start 指向逻辑队头，未满时 end 表示下一个可写位置。空和满都可能有 start = end，由 size 区分。',
   invariant: '在一次操作完成后，0 ≤ size ≤ 6，end = (start + size) % 6。向未满的环形数组两端插入为 O(1)。',
-  sourceTitle: 'cppreference · std::deque（标准双端队列接口参考）',
-  sourceUrl: 'https://en.cppreference.com/w/cpp/container/deque.html',
+  sourceTitle: 'OI Wiki · 队列与循环队列（概念参考）',
+  sourceUrl: 'https://oi-wiki.org/ds/queue/',
   code: ['static constexpr int N = 6;', 'int a[N] = {4, 2, 3}, start = 0, size = 3;',
     'bool addFirst(int value) {', '  if (size == N) return false;', '  start = (start + N - 1) % N;',
     '  a[start] = value;', '  ++size;', '  return true;', '}',
@@ -24,7 +24,7 @@ const RING: VisualLesson = {
 const QUEUE: VisualLesson = {
   id: 'queue', kind: 'array', title: '队列 · 先进先出', summary: '从队尾入队，从队头出队。先进入的元素先离开，适合广度优先搜索与任务排队。',
   invariant: 'front 是最早尚未移除的元素。空队列不可读取或出队；底层容器与接口复杂度需分别确认。',
-  sourceTitle: 'cppreference · std::queue', sourceUrl: 'https://en.cppreference.com/w/cpp/container/queue.html',
+  sourceTitle: 'OI Wiki · 队列（概念参考）', sourceUrl: 'https://oi-wiki.org/ds/queue/',
   code: ['std::queue<int> q;', 'q.push(1);', 'q.push(2);', 'q.push(3);',
     'if (!q.empty()) {', '  int value = q.front(); // 1', '  q.pop();', '}'],
   steps: [
@@ -39,7 +39,7 @@ const QUEUE: VisualLesson = {
 const STACK: VisualLesson = {
   id: 'stack', kind: 'stack', title: '栈 · 后进先出', summary: '在栈顶压入与弹出。最后压入的元素最先离开，常见于括号匹配、深度优先搜索和撤销记录。',
   invariant: '只能通过栈顶访问元素。top() 读取，pop() 移除；两者都要求栈非空。',
-  sourceTitle: 'cppreference · std::stack', sourceUrl: 'https://en.cppreference.com/w/cpp/container/stack.html',
+  sourceTitle: 'OI Wiki · 栈（概念参考）', sourceUrl: 'https://oi-wiki.org/ds/stack/',
   code: ['std::stack<int> s;', 's.push(1);', 's.push(2);', 's.push(3);',
     'if (!s.empty()) {', '  int value = s.top(); // 3', '  s.pop();', '}'],
   steps: [

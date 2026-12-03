@@ -1,0 +1,180 @@
+{
+  "method": "本机 HTTPS 入口与声明页响应的人工内容核对；只登记标题、摘要和摘要哈希，不包含网页全文。不是移动网络或登录功能验收。",
+  "observations": [
+    {
+      "snapshotKey": "mooc",
+      "title": "网易icourse163_大学MOOC_优质在线课程学习平台",
+      "sha256": "8a72647315a29ac55b853de027fe4330a8c9e473b1559c80a1a7b2c2e9add029",
+      "observation": "课程平台首页；课程访问条件以具体课程为准",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "mooc-terms",
+      "title": "",
+      "sha256": "03d855b6bcdb34d16a8c4f27443572ffbbc50f2e5a508671b7d2926240035da5",
+      "observation": "可读平台服务协议；不据此授予课程再分发权",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "xuetang",
+      "title": "学堂在线 - 精品在线课程学习平台",
+      "sha256": "d91dacfba5e6bfb2aa69eed2126dec1726f9fce1e931e739058d386bbdb0a372",
+      "observation": "JavaScript 应用入口；未完成浏览器正文及登录流程验收",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "oiwiki",
+      "title": "OI Wiki - OI Wiki",
+      "sha256": "39be3d9ff842378c59df15342de84814448bc9a112e76e29e9e734fb859d69c1",
+      "observation": "页脚标注 CC BY-SA 4.0 与 SATA",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "labuladong",
+      "title": "labuladong 的算法笔记 - 在线编程平台",
+      "sha256": "217f299ada81ab999b87bb8d0dea40de24953cf1a6f6ed5018dbaf2747830e14",
+      "observation": "可读学习路线；含版权与付费提示",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "labu-license",
+      "title": "使用条款 - labuladong 的算法笔记",
+      "sha256": "b7318644e300954610c8ba98300342bed2948b2b656175938315095264565f57",
+      "observation": "可读使用条款",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "jyy",
+      "title": "操作系统：设计与实现 (2024 春季学期)",
+      "sha256": "ed0ef203bf49183c1dccad8b21db040679556408aff4e8831386b8f088765cc0",
+      "observation": "2024 课程目录、讲义与 CC BY-NC 4.0 许可链接",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "openeuler",
+      "title": "文档中心 | 文档 | openEuler社区",
+      "sha256": "59f417e590ee96db8e8327ea54638127b955b8e427615eee0bee50789c8d2bbc",
+      "observation": "中文文档中心",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "euler-legal",
+      "title": "法律声明 | 其他信息 | openEuler社区",
+      "sha256": "168f572603ed4e525d9d45f380c93c63d9c332aa6b2ba4478a645757329b5bb9",
+      "observation": "可读社区法律声明",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "openGauss",
+      "title": "文档中心 | openGauss文档 | openGauss社区",
+      "sha256": "95b7618a15af7d59d4f4be755b480659e4bb291dd1ee2a5756e49fa334959e1f",
+      "observation": "中文文档中心",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "gauss-legal",
+      "title": "法律声明 | 免责与版权政策 | openGauss社区",
+      "sha256": "f205bbfba105a9f3e150aebdefd2f1fb6d40f68d0ddbc1e94e2046158b0553c0",
+      "observation": "可读社区法律声明",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "lceda",
+      "title": "嘉立创EDA专业版用户指南",
+      "sha256": "4163fe49eaf57450fa6a968d8fb2f3e2637dd10da0ec68cb18a98da0eeff02de",
+      "observation": "中文工程文档、页脚版权声明",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "rtthread",
+      "title": "RT-Thread 文档中心",
+      "sha256": "0c695424e7fad490ae736aa916280c0df340475e8d92b6c05fa934ef4328cb18",
+      "observation": "Docsify JavaScript 应用入口；未验收完整浏览器正文",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "rtroot",
+      "title": "",
+      "sha256": "fc4f34da4c21830dd9aa981b32ef44d566eeb4981052f45c03dfe6074ad4e482",
+      "observation": "RT-Thread 官方首页；软件 Apache-2.0 声明",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "rt-gitee",
+      "title": "LICENSE · RT-Thread/rt-thread - Gitee.com",
+      "sha256": "fd02aeff1f9c5d0ed2c7efad89606a54e4515200318113198146bbf7931a3279",
+      "observation": "RT-Thread 软件 LICENSE 内 Apache License 2.0 文本",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "paddle",
+      "title": "使用指南-使用文档-PaddlePaddle深度学习平台",
+      "sha256": "36fee21b072b5d10be024e4ac30f78f0495e5d66fc8bbdeb9fdcab06d0619f63",
+      "observation": "中文框架指南",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "paddle-gitee",
+      "title": "LICENSE · PaddlePaddle/Paddle - Gitee.com",
+      "sha256": "fde2db913703446c8ec69a459a896ad1616ac507e6f8d2f85ae598285c95a4d3",
+      "observation": "Paddle 软件 LICENSE 内 Apache License 2.0 文本",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "mindspore",
+      "title": "API 文档 &#124; MindSpore master 文档 &#124; 昇思MindSpore社区",
+      "sha256": "f9e1886cdcdda90b8805bd758f45fb53d7559b7b081b9c3c56720318240804f7",
+      "observation": "中文教程入口",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "ms-gitee",
+      "title": "LICENSE · MindSpore/mindspore - Gitee.com",
+      "sha256": "a1b0af8af8d131389609cbadd91bf5e061a94d2baa319a47560e59344463f826",
+      "observation": "MindSpore 软件 LICENSE 内 Apache License 2.0 文本",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "modelscope",
+      "title": "文档中心 - ModelScope 魔搭社区",
+      "sha256": "7a962fe363a1235a95d558343050bbc06ca0e106eef5fbe4617e546a2cb55c0c",
+      "observation": "JavaScript 应用入口；未验收完整浏览器正文及登录功能",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "modelscope-terms",
+      "title": "ModelScope",
+      "sha256": "c27e5370fe0ee2acc523d31dbfece5fc6eda5c66081ef271100bc19da7afee99",
+      "observation": "JavaScript 应用入口；未根据此响应认定内容有开放许可",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "aliyun",
+      "title": "模型服务概览-大模型服务平台百炼(Model Studio)-阿里云帮助中心",
+      "sha256": "0048765098a05cc4b1e2e0482afde896a6ab778b1334108fe1cf7d7c0ad5f198",
+      "observation": "可读阿里云百炼介绍",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "ali-legal",
+      "title": "法律声明-法律声明-阿里云",
+      "sha256": "04a1335b0a8a528b66abdb342f288b20022e6af1e9a62e61d1c0df7979b00e2b",
+      "observation": "可读阿里云法律声明",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "oi-queue",
+      "title": "队列 - OI Wiki",
+      "sha256": "4204b7d8b8a15c8a22dacd3af4e3202b47aa0fc08820946c2043f24af9382c1a",
+      "observation": "可读队列与循环队列概念参考；不视为示例程序来源",
+      "reviewDate": "2026-12-02"
+    },
+    {
+      "snapshotKey": "oi-stack",
+      "title": "栈 - OI Wiki",
+      "sha256": "0f7add1d1c58505d45f22011f07c2c216f29cd028ff1921b47ffc9794abb5d59",
+      "observation": "可读栈概念参考；不视为示例程序来源",
+      "reviewDate": "2026-12-02"
+    }
+  ]
+}

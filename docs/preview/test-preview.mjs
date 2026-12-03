@@ -315,10 +315,10 @@ test('empty user libraries remain empty after startup instead of restoring sampl
 
 test('resource search filters actual entries and all public resource destinations use HTTPS', () => {
   const app = runtime();
-  app.get('#resource-search').value = 'FreeRTOS';
+  app.get('#resource-search').value = 'RT-Thread';
   app.run('renderResources()');
-  assert.match(app.get('#resource-list').innerHTML, /FreeRTOS/);
-  assert.doesNotMatch(app.get('#resource-list').innerHTML, /Think DSP/);
+  assert.match(app.get('#resource-list').innerHTML, /RT-Thread/);
+  assert.doesNotMatch(app.get('#resource-list').innerHTML, /飞桨/);
   app.get('#resource-search').value = '没有这个资源';
   app.run('renderResources()');
   assert.match(app.get('#resource-list').innerHTML, /没有匹配/);
@@ -499,11 +499,11 @@ test('Apple-style page contracts remove promotional chrome and keep small-screen
 
 test('library search matches license and language with multiple terms and reset restores the full catalog', () => {
   const app = runtime();
-  app.get('#resource-search').value = 'BSD 英语';
+  app.get('#resource-search').value = '数值计算 Apache';
   app.run('renderResources()');
-  assert.equal(app.get('#resource-count').textContent, '3 项资料');
-  assert.match(app.get('#resource-list').innerHTML, /NumPy/);
-  assert.doesNotMatch(app.get('#resource-list').innerHTML, /Think DSP/);
+  assert.equal(app.get('#resource-count').textContent, '2 项资料');
+  assert.match(app.get('#resource-list').innerHTML, /MindSpore/);
+  assert.doesNotMatch(app.get('#resource-list').innerHTML, /RT-Thread/);
   app.run("filter='电子';renderResources()");
   assert.match(app.get('#resource-list').innerHTML, /没有匹配/);
   app.run('resetResources()');
@@ -513,14 +513,16 @@ test('library search matches license and language with multiple terms and reset 
 
 test('library details show verification date, separate code license and title-only generation boundary', () => {
   const app = runtime();
-  app.run("openResource('d2l')");
-  assert.match(app.get('#dialog-content').innerHTML, /2026-11-23|资料详情/);
+  app.run("openResource('rtthread-cn')");
+  assert.match(app.get('#dialog-content').innerHTML, /2026-12-02/);
   const body = app.get('#dialog-content').innerHTML;
-  assert.match(body, /LICENSE-SAMPLECODE/);
+  assert.match(body, /gitee.com\/rtthread\/rt-thread\/blob\/master\/LICENSE/);
+  assert.match(body, /访问条件/);
+  assert.match(body, /JavaScript/);
   assert.match(body, /不会读取原站全文/);
   app.get('#resource-topic').onclick();
   assert.equal(app.run('page'), 'home');
-  assert.match(app.get('#prompt').value, /动手学深度学习/);
+  assert.match(app.get('#prompt').value, /RT-Thread/);
   assert.match(app.get('#prompt').value, /没有读取原站全文/);
 });
 

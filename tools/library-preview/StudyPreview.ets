@@ -10,7 +10,7 @@ struct LibraryPreview {
   @Local screen: string = 'ring';
   @Local note: string = encodeStudyNote('环形数组通过取模实现回绕。为节点附上自己的链接和代码，然后生成适合你的分步讲解。', {
     version: 1, lessonId: '', language: 'C++', code: 'start = (start + capacity - 1) % capacity;\na[start] = value;\n++size;',
-    links: [{ title: 'C++ 队列接口参考', url: 'https://en.cppreference.com/w/cpp/container/queue.html' }]
+    links: [{ title: 'OI Wiki 队列参考', url: 'https://oi-wiki.org/ds/queue/' }]
   });
   @Local revision: number = 0;
   @Local message: string = '';
