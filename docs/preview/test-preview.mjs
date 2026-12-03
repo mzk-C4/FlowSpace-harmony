@@ -343,8 +343,8 @@ test('fit-to-canvas keeps 500 nodes of 500 Chinese characters and eight levels i
       assert.ok(result.pan.y + result.bounds.h * result.zoom <= 330, `${width}px / ${layout}: bottom edge`);
       assert.notEqual(app.get('#zoom-label').textContent, '0%');
       app.run('zoom=.000001;updateTransform();zoomBy(.1)');
-      assert.equal(app.run('zoom'), .000001);
-      assert.equal(app.get('#zoom-label').textContent, '<0.1%');
+      assert.equal(app.run('zoom'), 0.001);
+      assert.equal(app.get('#zoom-label').textContent, '0.1%');
     }
   }
 });
@@ -627,44 +627,57 @@ test('releasing a 2D drag stops immediately without inertia', () => {
   assert.ok(Math.abs(after.y - (before.y + 30)) <= 2, `y drifted from ${before.y + 30} to ${after.y}`);
 });
 
-test('3D dragging follows the pointer one-to-one through the inverse projection', () => {
+test('other nodes move out of the way during a drag, not only on release', () => {
   const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const branch = JSON.parse(app.run("JSON.stringify(current.nodes.find(n=>n.parentId===current.rootId))"));
-  const item = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  app.run(`beginNodeDrag3D('${branch.id}', ${item.x}, ${item.y});moveNodeDragScreen(60, 30)`);
-  const moved = JSON.parse(app.run(`(() => { const state=nodeDrag, item=state.items.find(i=>i.id==='${branch.id}'); return JSON.stringify(projectNode3D({node:current.nodes.find(n=>n.id==='${branch.id}'),x:item.x,y:item.y,depth:item.depth}, state.projection)); })()`));
-  assert.ok(Math.abs(moved.x - item.x - 60) <= 1, `projected x moved ${moved.x - item.x}, expected 60`);
-  assert.ok(Math.abs(moved.y - item.y - 30) <= 1, `projected y moved ${moved.y - item.y}, expected 30`);
+  app.run('openExample()');
+  const info = JSON.parse(app.run(`JSON.stringify((()=>{const c=sceneCoords(current,false);const a=c.find(p=>p.node.parentId===current.rootId);const b=c.find(p=>p.node.parentId===current.rootId&&p.node.id!==a.node.id);return{a:{id:a.node.id,x:a.x,y:a.y},b:{id:b.node.id,x:b.x,y:b.y}}})())`));
+  app.run(`beginNodeDrag('${info.a.id}', ${info.a.x}, ${info.a.y})`);
+  app.run(`moveNodeDrag(${info.b.x}, ${info.b.y})`);
+  const pushed = JSON.parse(app.run(`JSON.stringify(nodeDrag.items.find(i=>i.id==='${info.b.id}'))`));
+  const first = Math.hypot(pushed.x - info.b.x, pushed.y - info.b.y);
+  assert.ok(first > 1, 'the neighbouring branch must be pushed while the finger is still down');
+  app.run(`moveNodeDrag(${info.b.x}, ${info.b.y})`);
+  const pushedAgain = JSON.parse(app.run(`JSON.stringify(nodeDrag.items.find(i=>i.id==='${info.b.id}'))`));
+  const second = Math.hypot(pushedAgain.x - info.b.x, pushedAgain.y - info.b.y);
+  assert.ok(second > first + 0.5, 'repeated frames keep easing the neighbour out instead of snapping');
+  app.run('endNodeDrag()');
+  const saved = JSON.parse(app.run(`JSON.stringify(current.positions['${info.b.id}'])`));
+  assert.ok(Math.hypot(saved.x - pushedAgain.x, saved.y - pushedAgain.y) <= 2,
+    'release must keep the eased position instead of snapping to a new one');
 });
 
-test('3D releasing a drag keeps the node where it was dropped, including the root', () => {
+test('2D cards carry a layered shadow for the 2.5D look', () => {
   const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const rootId = app.run('current.rootId');
-  const root = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${rootId}'))`));
-  app.run(`beginNodeDrag3D('${rootId}', ${root.x}, ${root.y});moveNodeDragScreen(100, 50);endNodeDrag(false)`);
-  const droppedRoot = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${rootId}'))`));
-  assert.ok(Math.abs(droppedRoot.x - (root.x + 100)) <= 1.5, `root snapped from ${root.x + 100} to ${droppedRoot.x}`);
-  assert.ok(Math.abs(droppedRoot.y - (root.y + 50)) <= 1.5, `root snapped from ${root.y + 50} to ${droppedRoot.y}`);
-
-  const branch = JSON.parse(app.run("JSON.stringify(current.nodes.find(n=>n.parentId===current.rootId))"));
-  const item = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  app.run(`beginNodeDrag3D('${branch.id}', ${item.x}, ${item.y});moveNodeDragScreen(200, 100);endNodeDrag(false)`);
-  const droppedBranch = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  assert.ok(Math.abs(droppedBranch.x - (item.x + 200)) <= 1.5, `branch snapped from ${item.x + 200} to ${droppedBranch.x}`);
-  assert.ok(Math.abs(droppedBranch.y - (item.y + 100)) <= 1.5, `branch snapped from ${item.y + 100} to ${droppedBranch.y}`);
+  app.run('openExample()');
+  const svg = app.get('#map-svg').innerHTML;
+  assert.match(svg, /id="node-lift"/);
+  assert.match(svg, /filter="url\(#node-lift/);
 });
 
-test('3D rendering keeps the dragged node under the pointer during a large drag', () => {
+test('connectors start straight and can be bent from their midpoint', () => {
   const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const branch = JSON.parse(app.run("JSON.stringify(current.nodes.find(n=>n.parentId===current.rootId))"));
-  const item = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  app.run(`beginNodeDrag3D('${branch.id}', ${item.x}, ${item.y});moveNodeDragScreen(300, 150)`);
-  const rendered = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  assert.ok(Math.abs(rendered.x - (item.x + 300)) <= 1.5, `rendered x ${rendered.x}, expected ${item.x + 300}`);
-  assert.ok(Math.abs(rendered.y - (item.y + 150)) <= 1.5, `rendered y ${rendered.y}, expected ${item.y + 150}`);
+  app.run('openExample()');
+  const svg = app.get('#map-svg').innerHTML;
+  assert.match(svg, /class="graph-edge"/);
+  assert.match(svg, /class="graph-link-hit"/);
+  assert.doesNotMatch(svg, /class="graph-handle"/);
+  assert.match(svg, / L/);
+  const key = JSON.parse(app.run("JSON.stringify((()=>{const c=sceneCoords(current,false);const child=c.find(p=>p.node.parentId===current.rootId);return current.rootId+'>'+child.node.id})())"));
+  app.run(`setEdgeBend('${key}', { x: 36, y: -28 })`);
+  assert.equal(app.run(`current.bends['${key}'].x`), 36);
+  assert.equal(app.run(`current.bends['${key}'].y`), -28);
+  assert.match(app.get('#map-svg').innerHTML, / Q/);
+  app.run('undo()');
+  assert.equal(app.run('Object.prototype.hasOwnProperty.call(current,"bends")'), false);
+});
+
+test('bend metadata is validated against real nodes', () => {
+  const app = runtime();
+  const root = app.run('current.rootId');
+  const child = app.run("current.nodes.find(n=>n.parentId===current.rootId).id");
+  assert.equal(app.run(`(()=>{const d=clone(current);d.bends={['${root}>${child}']:{x:10,y:10}};return validate(d)})()`), true);
+  assert.throws(() => app.run(`(()=>{const d=clone(current);d.bends={'ghost>${child}':{x:1,y:1}};return validate(d)})()`), /弧度|未知/);
+  assert.throws(() => app.run(`(()=>{const d=clone(current);d.bends={['${root}>${child}']:{x:Infinity,y:1}};return validate(d)})()`), /弧度|坐标/);
 });
 
 test('cancelling a drag restores coordinates without writing a revision', () => {
@@ -750,53 +763,60 @@ test('adding a node in free mode places it beside its parent; reparenting keeps 
   assert.deepEqual(JSON.parse(app.run(`JSON.stringify(current.positions['${childId}'])`)), before);
 });
 
-test('3D centered layout keeps the root at the orbit center and spreads children to both sides', () => {
+test('user zoom is clamped between 0.1% and 300%', () => {
   const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const projected = JSON.parse(app.run('JSON.stringify(projectedItems3D().map(i=>({id:i.node.id,parentId:i.node.parentId,x:i.x,y:i.y,z:i.z})))'));
-  assert.equal(projected.length, 10);
-  const rootId = app.run('current.rootId');
-  const root = projected.find(p => p.id === rootId);
-  assert.ok(Math.abs(root.x) <= 0.5 && Math.abs(root.y) <= 0.5, 'root must project to the orbit center');
-  const children = projected.filter(p => p.parentId === rootId).map(p => p.x);
-  assert.ok(children.some(x => x < 0) && children.some(x => x > 0), 'first-level branches must use both sides');
-  assert.ok(projected.some(p => p.z !== 0), 'depth must vary by level');
+  app.run('openExample();fitMap()');
+  app.run('zoomAt(1000, 195, 165)');
+  assert.equal(app.run('zoom'), 3);
+  app.run('zoomAt(0.0000001, 195, 165)');
+  assert.equal(app.run('zoom'), 0.001);
+  assert.equal(app.get('#zoom-label').textContent, '0.1%');
 });
 
-test('2D/3D toggle opens a readable 3D view and fit still shows the whole graph', () => {
+test('zoomAt keeps the map point under the anchor fixed', () => {
   const app = runtime();
-  app.run('openExample()');
-  assert.equal(app.run('viewMode'), '2d');
-  app.run('toggleViewMode()');
-  assert.equal(app.run('viewMode'), '3d');
-  assert.equal(app.get('#view-toggle').textContent, '3D');
-  assert.equal(app.get('#reset-view').hidden, false);
-  const view = JSON.parse(app.run('JSON.stringify({zoom,pan,bounds})'));
-  const fitZoom = Math.min(1.15, (390 - 25) / view.bounds.w, (330 - 65) / view.bounds.h);
-  assert.ok(view.zoom > fitZoom + 0.02, '3D starts closer than fit so circles and labels stay readable');
-  assert.ok(Math.abs(view.pan.x - 195) <= 2 && Math.abs(view.pan.y - 165) <= 2, 'the root stays centered');
-  app.run('fitMap()');
-  const fitted = JSON.parse(app.run('JSON.stringify({zoom,pan,bounds})'));
-  assert.ok(fitted.pan.x + fitted.bounds.minX * fitted.zoom >= -1);
-  assert.ok(fitted.pan.y + fitted.bounds.minY * fitted.zoom >= -1);
-  assert.ok(fitted.pan.x + (fitted.bounds.minX + fitted.bounds.w) * fitted.zoom <= 391);
-  assert.ok(fitted.pan.y + (fitted.bounds.minY + fitted.bounds.h) * fitted.zoom <= 331);
-  app.run('toggleViewMode()');
-  assert.equal(app.run('viewMode'), '2d');
-  assert.equal(app.get('#view-toggle').textContent, '2D');
-  assert.equal(app.get('#reset-view').hidden, true);
+  app.run('openExample();fitMap()');
+  const before = JSON.parse(app.run('JSON.stringify({zoom,pan})'));
+  const mapX = (200 - before.pan.x) / before.zoom;
+  const mapY = (100 - before.pan.y) / before.zoom;
+  app.run('zoomAt(zoom * 1.8, 200, 100)');
+  const after = JSON.parse(app.run('JSON.stringify({zoom,pan})'));
+  assert.ok(Math.abs((200 - after.pan.x) / after.zoom - mapX) < 1e-6, 'x anchor drifted');
+  assert.ok(Math.abs((100 - after.pan.y) / after.zoom - mapY) < 1e-6, 'y anchor drifted');
 });
 
-test('3D graph uses colored circles, relation labels and a faded depth layer', () => {
+test('pinch zoom follows the two-finger distance and midpoint', () => {
   const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const svg = app.get('#map-svg').innerHTML;
-  assert.match(svg, /class="graph-node/);
-  assert.match(svg, /class="graph-link/);
-  assert.match(svg, /包含/, 'tree edges carry a default relation label');
-  assert.ok((svg.match(/class="ghost-node/g) || []).length >= 10, 'a faded duplicate layer supplies depth');
-  const colors = JSON.parse(app.run('JSON.stringify([...new Set(current.nodes.filter(n=>n.parentId===current.rootId).map(n=>nodeColor(current,n.id)))])'));
-  assert.ok(colors.length >= 2, 'first-level branches use different colors');
+  app.run('openExample();fitMap()');
+  const start = JSON.parse(app.run('JSON.stringify({zoom,pan})'));
+  const mapX = (200 - start.pan.x) / start.zoom;
+  const mapY = (150 - start.pan.y) / start.zoom;
+  app.run('beginPinch({clientX:150,clientY:150},{clientX:250,clientY:150})');
+  app.run('updatePinch({clientX:100,clientY:150},{clientX:300,clientY:150})');
+  const after = JSON.parse(app.run('JSON.stringify({zoom,pan})'));
+  assert.ok(Math.abs(after.zoom / start.zoom - 2) < 0.02, `pinch scaled to ${after.zoom / start.zoom}, expected 2`);
+  assert.ok(Math.abs((200 - after.pan.x) / after.zoom - mapX) < 1e-6, 'pinch midpoint x drifted');
+  assert.ok(Math.abs((150 - after.pan.y) / after.zoom - mapY) < 1e-6, 'pinch midpoint y drifted');
+});
+
+test('double tap zooms to 2x around the tap and fits again when already zoomed in', () => {
+  const app = runtime();
+  app.run('openExample();fitMap()');
+  const fitted = app.run('zoom');
+  const before = JSON.parse(app.run('JSON.stringify({pan})'));
+  const mapX = (220 - before.pan.x) / fitted;
+  app.run('doubleTapZoom(220, 120)');
+  assert.equal(app.run('zoom'), 2);
+  const after = JSON.parse(app.run('JSON.stringify({pan})'));
+  assert.ok(Math.abs((220 - after.pan.x) / 2 - mapX) < 1e-6, 'double tap anchor drifted');
+  app.run('doubleTapZoom(220, 120)');
+  assert.ok(Math.abs(app.run('zoom') - fitted) < 1e-9, 'second double tap must fit the whole graph');
+});
+
+test('the 3D view, its controls and its renderer are gone', () => {
+  assert.doesNotMatch(html, /id="view-toggle"/);
+  assert.doesNotMatch(html, /id="reset-view"/);
+  assert.doesNotMatch(script, /drawMap3D|projectedItems3D|toggleViewMode|beginRotate3D|viewMode/);
 });
 
 test('optional relation links are validated and drawn as labeled cross-links', () => {
@@ -814,27 +834,10 @@ test('optional relation links are validated and drawn as labeled cross-links', (
   app.run('openExample()');
   const children = JSON.parse(app.run('JSON.stringify(current.nodes.filter(n=>n.parentId===current.rootId).map(n=>n.id))'));
   app.run(`current.links=[{from:'${children[0]}',to:'${children[1]}',label:'跨分支关系'}]`);
-  app.run('viewMode="3d";drawMap()');
+  app.run('drawMap()');
   const svg = app.get('#map-svg').innerHTML;
   assert.match(svg, /跨分支关系/);
   assert.match(svg, /graph-link extra/);
-});
-
-test('3D projection renders every node, hits the top card and stays within fit bounds', () => {
-  const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const items = JSON.parse(app.run('JSON.stringify(projectedItems3D().map(i=>({id:i.node.id,x:i.x,y:i.y,z:i.z,w:i.w,h:i.h,scale:i.scale})))'));
-  assert.equal(items.length, 10);
-  for (const item of items) assert.ok([item.x, item.y, item.z, item.w, item.h, item.scale].every(Number.isFinite));
-  assert.ok(items.some(item => item.scale !== 1), 'perspective must produce depth-dependent scale');
-  const root = items.find(item => item.id === app.run('current.rootId'));
-  assert.equal(app.run(`hitTest3D(${root.x}, ${root.y})`), root.id);
-  app.run('fitMap()');
-  const fitted = JSON.parse(app.run('JSON.stringify({zoom,pan,bounds})'));
-  assert.ok(fitted.pan.x + fitted.bounds.minX * fitted.zoom >= -1);
-  assert.ok(fitted.pan.y + fitted.bounds.minY * fitted.zoom >= -1);
-  assert.ok(fitted.pan.x + (fitted.bounds.minX + fitted.bounds.w) * fitted.zoom <= 391);
-  assert.ok(fitted.pan.y + (fitted.bounds.minY + fitted.bounds.h) * fitted.zoom <= 331);
 });
 
 test('the editor can add a demo set of cross-links and undo it', () => {
@@ -843,59 +846,9 @@ test('the editor can add a demo set of cross-links and undo it', () => {
   const revision = app.run('current.revision');
   app.run('addRelationDemo()');
   assert.equal(app.run('Array.isArray(current.links)&&current.links.length>=2'), true);
-  assert.equal(app.run('viewMode'), '3d');
   assert.equal(app.run('current.revision'), revision + 1);
   app.run('undo()');
   assert.equal(app.run('Object.prototype.hasOwnProperty.call(current,"links")'), false);
-});
-
-test('3D dragging lets descendants follow with a spring and settle back to their offsets', () => {
-  const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const branch = JSON.parse(app.run("JSON.stringify(current.nodes.find(n=>n.parentId===current.rootId))"));
-  const child = JSON.parse(app.run(`JSON.stringify(current.nodes.find(n=>n.parentId==='${branch.id}'))`));
-  const start = JSON.parse(app.run(`JSON.stringify(Object.fromEntries(centeredCoords(current,false).map(p=>[p.node.id,{x:p.x,y:p.y}])))`));
-  const item = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  app.run(`beginNodeDrag3D('${branch.id}', ${item.x}, ${item.y})`);
-  app.run('moveNodeDragScreen(70,35)');
-  const during = JSON.parse(app.run('JSON.stringify(nodeDrag.items.map(i=>({id:i.id,x:i.x,y:i.y})))'));
-  const parentDelta = Math.hypot(during.find(i => i.id === branch.id).x - start[branch.id].x, during.find(i => i.id === branch.id).y - start[branch.id].y);
-  const childDelta = Math.hypot(during.find(i => i.id === child.id).x - start[child.id].x, during.find(i => i.id === child.id).y - start[child.id].y);
-  assert.ok(childDelta < parentDelta * 0.8, 'the descendant must lag behind the dragged node');
-  assert.ok(childDelta > parentDelta * 0.5, 'the descendant must stay close enough to feel responsive');
-  app.run('endNodeDrag(false)');
-  const positions = JSON.parse(app.run('JSON.stringify(current.positions)'));
-  const beforeOffset = { x: start[child.id].x - start[branch.id].x, y: start[child.id].y - start[branch.id].y };
-  const afterOffset = { x: positions[child.id].x - positions[branch.id].x, y: positions[child.id].y - positions[branch.id].y };
-  assert.ok(Math.abs(afterOffset.x - beforeOffset.x) <= 2 && Math.abs(afterOffset.y - beforeOffset.y) <= 2, `the spring must restore the original relative offset ${JSON.stringify({ beforeOffset, afterOffset })}`);
-});
-
-test('3D trackball rotation changes the orientation and reset restores the default', () => {
-  const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const before = app.run('JSON.stringify(rotation)');
-  app.run('beginRotate3D();updateRotate3D(80,40)');
-  assert.notEqual(app.run('JSON.stringify(rotation)'), before);
-  app.run('resetView3D()');
-  assert.equal(app.run('JSON.stringify(rotation)'), before);
-});
-
-test('dragging in 3D converts screen movement into plane coordinates and commits free positions', () => {
-  const app = runtime();
-  app.run('openExample();viewMode="3d";drawMap()');
-  const branch = JSON.parse(app.run("JSON.stringify(current.nodes.find(n=>n.parentId===current.rootId))"));
-  const item = JSON.parse(app.run(`JSON.stringify(projectedItems3D().find(i=>i.node.id==='${branch.id}'))`));
-  const start = JSON.parse(app.run(`JSON.stringify(centeredCoords(current,false).find(p=>p.node.id==='${branch.id}'))`));
-  const revision = app.run('current.revision');
-  app.run(`beginNodeDrag3D('${branch.id}', ${item.x}, ${item.y})`);
-  app.run('moveNodeDragScreen(70,35)');
-  app.run('endNodeDrag(false)');
-  assert.equal(app.run('current.placement'), 'free');
-  assert.equal(app.run('current.revision'), revision + 1);
-  const moved = JSON.parse(app.run(`JSON.stringify(current.positions['${branch.id}'])`));
-  assert.ok(Number.isFinite(moved.x) && Number.isFinite(moved.y));
-  assert.notEqual(moved.x, start.x);
-  assert.notEqual(moved.y, start.y);
 });
 
 test('reduced motion commits the drag without running glide frames', () => {

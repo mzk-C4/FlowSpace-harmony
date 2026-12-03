@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="flowspace_accent">#534FBE</color>
+    <color name="flowspace_background">#F4F4F8</color>
+    <color name="flowspace_background_dark">#171720</color>
+
+    <style name="FlowSpaceTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/flowspace_accent</item>
+        <item name="android:windowBackground">@color/flowspace_background</item>
+        <item name="android:statusBarColor">@color/flowspace_background</item>
+        <item name="android:navigationBarColor">@color/flowspace_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

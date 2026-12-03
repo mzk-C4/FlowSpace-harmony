@@ -40,6 +40,7 @@ export interface MindMapDocument {
   placement?: string;
   positions?: Record<string, MindMapPosition>;
   links?: MindMapLink[];
+  bends?: Record<string, MindMapPosition>;
 }
 
 export interface DocumentSummary {
@@ -85,6 +86,7 @@ export interface EditorAction {
   parentId: string;
   text: string;
   note: string;
+  positions?: Record<string, MindMapPosition>;
 }
 
 export interface LearningResource {

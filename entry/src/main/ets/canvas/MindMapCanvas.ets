@@ -1,4 +1,4 @@
-import { createDocument, MindMapDocument } from '../domain/MindMap';
+import { createDocument, MindMapDocument, MindMapNode, MindMapPosition } from '../domain/MindMap';
 import { CanvasNode, layoutMap, MapScene } from './MapLayout';
 import { ColorMetrics } from '@kit.ArkUI';
 import { EnvironmentCallback, Configuration, AbilityConstant, ConfigurationConstant } from '@kit.AbilityKit';
@@ -16,70 +16,6 @@ interface CanvasPalette {
   dark: boolean;
 }
 
-interface Projection {
-  cx: number;
-  cy: number;
-  rotation: number[];
-  distance: number;
-  depthStep: number;
-}
-
-const DEFAULT_YAW: number = -0.35;
-const DEFAULT_PITCH: number = 0.35;
-const ROTATE_PER_PIXEL: number = 0.006;
-
-function multiplyMatrix(a: number[], b: number[]): number[] {
-  const result: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-  for (let row: number = 0; row < 3; row++) {
-    for (let column: number = 0; column < 3; column++) {
-      result[row * 3 + column] = a[row * 3] * b[column] +
-        a[row * 3 + 1] * b[3 + column] + a[row * 3 + 2] * b[6 + column];
-    }
-  }
-  return result;
-}
-
-function axisAngleMatrix(axisX: number, axisY: number, axisZ: number, angle: number): number[] {
-  const length: number = Math.sqrt(axisX * axisX + axisY * axisY + axisZ * axisZ);
-  if (length < 1e-9) { return [1, 0, 0, 0, 1, 0, 0, 0, 1]; }
-  const x: number = axisX / length;
-  const y: number = axisY / length;
-  const z: number = axisZ / length;
-  const c: number = Math.cos(angle);
-  const s: number = Math.sin(angle);
-  const t: number = 1 - c;
-  return [
-    t * x * x + c, t * x * y - s * z, t * x * z + s * y,
-    t * x * y + s * z, t * y * y + c, t * y * z - s * x,
-    t * x * z - s * y, t * y * z + s * x, t * z * z + c
-  ];
-}
-
-function orientationMatrix(yaw: number, pitch: number): number[] {
-  return multiplyMatrix(axisAngleMatrix(1, 0, 0, pitch), axisAngleMatrix(0, 1, 0, yaw));
-}
-
-function defaultOrientation(): number[] {
-  return orientationMatrix(DEFAULT_YAW, DEFAULT_PITCH);
-}
-
-interface ProjectedNode {
-  node: CanvasNode;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  scale: number;
-  z: number;
-}
-
-interface ProjectedBounds {
-  minX: number;
-  minY: number;
-  width: number;
-  height: number;
-}
-
 @ComponentV2
 export struct MindMapCanvas {
   @Param document: MindMapDocument = createDocument();
@@ -88,11 +24,10 @@ export struct MindMapCanvas {
   @Param focusSignal: number = 0;
   @Param zoomSignal: number = 0;
   @Param appearance: string = 'system';
-  @Param viewMode: string = '2d';
-  @Param resetViewSignal: number = 0;
   @Event onSelect: (id: string) => void = () => {};
   @Event onToggle: (id: string) => void = () => {};
   @Event onZoom: (value: number) => void = () => {};
+  @Event onMoveNodes: (positions: Record<string, MindMapPosition>) => void = () => {};
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
   private scene: MapScene = { nodes: [], width: 240, height: 120 };
   private nodeIndex: Map<string, CanvasNode> = new Map<string, CanvasNode>();
@@ -109,8 +44,17 @@ export struct MindMapCanvas {
   private zoom: number = 1;
   private panX: number = 0;
   private panY: number = 0;
-  private rotation: number[] = defaultOrientation();
-  private rotateStart: number[] = defaultOrientation();
+  private pressedNodeId: string = '';
+  private dragSubtree: Set<string> = new Set<string>();
+  private dragStart: Map<string, MindMapPosition> = new Map<string, MindMapPosition>();
+  private dragMoved: boolean = false;
+  private pinchMapX: number = 0;
+  private pinchMapY: number = 0;
+  private lastTapTime: number = 0;
+  private lastTapX: number = 0;
+  private lastTapY: number = 0;
+  private hasLastTap: boolean = false;
+  private paintQueued: boolean = false;
   private startX: number = 0;
   private startY: number = 0;
   private startZoom: number = 1;
@@ -152,7 +96,7 @@ export struct MindMapCanvas {
   }
 
   private rebuildScene(): void {
-    this.scene = layoutMap(this.document, this.viewMode === '3d' ? 'center' : this.document.layout);
+    this.scene = layoutMap(this.document);
     this.nodeIndex = new Map<string, CanvasNode>();
     this.scene.nodes.forEach((node: CanvasNode): void => { this.nodeIndex.set(node.id, node); });
     this.rebuildSelectionPath();
@@ -170,50 +114,6 @@ export struct MindMapCanvas {
     this.selectedPath = path;
   }
 
-  // A real perspective camera orbiting the tree. Cards stay upright as
-  // billboards; their anchor point and size follow the trackball orientation
-  // and depth.
-  private projection(): Projection {
-    const size: number = Math.max(1, this.scene.width, this.scene.height);
-    return { cx: this.scene.width / 2, cy: this.scene.height / 2, rotation: this.rotation,
-      distance: Math.max(2200, size * 2 + 1000), depthStep: 70 };
-  }
-
-  private projectNode(node: CanvasNode, projection: Projection = this.projection()): ProjectedNode {
-    // Fan the tree outward by level before rotating, so perspective shifts
-    // do not collapse a parent and its children into the same screen area.
-    const fan: number = 1 + Math.min(0.5, node.depth * 0.15);
-    const x: number = (node.x + node.width / 2 - projection.cx) * fan;
-    const y: number = (node.y + node.height / 2 - projection.cy) * fan;
-    const z: number = node.depth * projection.depthStep;
-    const m: number[] = projection.rotation;
-    const rx: number = m[0] * x + m[1] * y + m[2] * z;
-    const ry: number = m[3] * x + m[4] * y + m[5] * z;
-    const rz: number = m[6] * x + m[7] * y + m[8] * z;
-    const scale: number = Math.max(0.2, Math.min(2.5, projection.distance / (projection.distance + rz)));
-    return { node: node, x: rx * scale, y: ry * scale, width: node.width * scale,
-      height: node.height * scale, scale: scale, z: rz };
-  }
-
-  private projectedBounds(): ProjectedBounds {
-    const projection: Projection = this.projection();
-    let minX: number = Infinity;
-    let minY: number = Infinity;
-    let maxX: number = -Infinity;
-    let maxY: number = -Infinity;
-    this.scene.nodes.forEach((node: CanvasNode): void => {
-      const item: ProjectedNode = this.projectNode(node, projection);
-      minX = Math.min(minX, item.x - item.width / 2);
-      minY = Math.min(minY, item.y - item.height / 2);
-      maxX = Math.max(maxX, item.x + item.width / 2);
-      maxY = Math.max(maxY, item.y + item.height / 2);
-    });
-    if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
-      return { minX: 0, minY: 0, width: Math.max(1, this.scene.width), height: Math.max(1, this.scene.height) };
-    }
-    return { minX: minX, minY: minY, width: Math.max(1, maxX - minX), height: Math.max(1, maxY - minY) };
-  }
-
   private shade(hex: string, factor: number): string {
     if (!/^#[0-9a-fA-F]{6}$/.test(hex)) { return hex; }
     const value: number = parseInt(hex.slice(1), 16);
@@ -227,7 +127,6 @@ export struct MindMapCanvas {
   refreshDocument(): void {
     this.rebuildScene();
     if (this.currentDocumentId !== this.document.documentId) {
-      this.resetRotation();
       this.needsFit = true;
       this.fit(true);
     }
@@ -238,18 +137,6 @@ export struct MindMapCanvas {
   @Monitor('selectedNodeId')
   refreshSelection(): void { this.rebuildSelectionPath(); this.paint(); }
 
-  @Monitor('viewMode')
-  refreshViewMode(): void {
-    this.rebuildScene();
-    this.resetRotation();
-    this.needsFit = true;
-    this.fit();
-    this.paint();
-  }
-
-  @Monitor('resetViewSignal')
-  requestResetView(): void { this.resetView(); }
-
   @Monitor('fitSignal')
   requestFit(): void { this.fit(); this.paint(); }
 
@@ -258,24 +145,23 @@ export struct MindMapCanvas {
 
   @Monitor('zoomSignal')
   requestZoom(): void {
-    this.setZoom(this.zoom * (this.zoomSignal > this.previousZoomSignal ? 1.2 : 1 / 1.2));
+    const factor: number = this.zoomSignal > this.previousZoomSignal ? 1.2 : 1 / 1.2;
+    this.animateZoomTo(this.clampZoom(this.zoom * factor));
     this.previousZoomSignal = this.zoomSignal;
   }
   private previousZoomSignal: number = 0;
 
   private fit(preferReadable: boolean = false): void {
     if (this.viewportWidth <= 0 || this.viewportHeight <= 0) { return; }
-    const bounds: ProjectedBounds = this.viewMode === '3d' ?
-      this.projectedBounds() : { minX: 0, minY: 0, width: this.scene.width, height: this.scene.height };
-    const fullZoom: number = Math.max(0.000001, Math.min(1.25, Math.min(this.viewportWidth / bounds.width,
-      this.viewportHeight / bounds.height) * 0.92));
-    if (preferReadable && this.viewMode === '2d' && fullZoom < 0.55 && this.nodeIndex.has(this.document.rootId)) {
+    const fullZoom: number = Math.max(0.000001, Math.min(1.25, Math.min(this.viewportWidth / this.scene.width,
+      this.viewportHeight / this.scene.height) * 0.92));
+    if (preferReadable && fullZoom < 0.55 && this.nodeIndex.has(this.document.rootId)) {
       this.focusNode(this.document.rootId, this.document.layout === 'right');
       return;
     }
     this.zoom = fullZoom;
-    this.panX = (this.viewportWidth - bounds.width * this.zoom) / 2 - bounds.minX * this.zoom;
-    this.panY = (this.viewportHeight - bounds.height * this.zoom) / 2 - bounds.minY * this.zoom;
+    this.panX = (this.viewportWidth - this.scene.width * this.zoom) / 2;
+    this.panY = (this.viewportHeight - this.scene.height * this.zoom) / 2;
     this.needsFit = false;
     this.onZoom(Math.round(this.zoom * 1000) / 10);
   }
@@ -284,11 +170,10 @@ export struct MindMapCanvas {
     if (this.viewportWidth <= 0 || this.viewportHeight <= 0) { return; }
     const node: CanvasNode | undefined = this.nodeIndex.get(nodeId) ?? this.nodeIndex.get(this.document.rootId);
     if (node === undefined) { this.fit(); return; }
-    const projected: ProjectedNode | undefined = this.viewMode === '3d' ? this.projectNode(node) : undefined;
-    const width: number = projected?.width ?? node.width;
-    const height: number = projected?.height ?? node.height;
-    const centerX: number = projected?.x ?? (node.x + node.width / 2);
-    const centerY: number = projected?.y ?? (node.y + node.height / 2);
+    const width: number = node.width;
+    const height: number = node.height;
+    const centerX: number = node.x + node.width / 2;
+    const centerY: number = node.y + node.height / 2;
     this.zoom = Math.min(1, Math.max(1, this.viewportWidth - 28) / width,
       Math.max(1, this.viewportHeight - 28) / height);
     const anchorX: number = nearLeft ? Math.max(this.viewportWidth * 0.32, width * this.zoom / 2 + 14) :
@@ -315,60 +200,219 @@ export struct MindMapCanvas {
     this.paint();
   }
 
-  private resetRotation(): void {
-    this.rotation = defaultOrientation();
-  }
-
-  private setOrientation(yaw: number, pitch: number): void {
-    this.rotation = orientationMatrix(yaw, pitch);
-  }
-
-  private resetView(): void {
-    this.resetRotation();
-    this.needsFit = true;
-    this.fit();
-    this.paint();
-  }
-
-  private beginRotate(): void {
-    this.rotateStart = this.rotation.slice();
-  }
-
-  // Trackball: the drag axis lives in camera space, so the map can tumble in
-  // any direction without a pitch limit or gimbal-lock pole.
-  private updateRotate(dx: number, dy: number): void {
-    const length: number = Math.sqrt(dx * dx + dy * dy);
-    if (length < 0.001) {
-      this.rotation = this.rotateStart.slice();
-    } else {
-      const delta: number[] = axisAngleMatrix(dy, dx, 0, length * ROTATE_PER_PIXEL);
-      this.rotation = multiplyMatrix(delta, this.rotateStart);
-    }
-    this.paint();
-  }
-
-  private cancelRotate(): void {
-    this.rotation = this.rotateStart.slice();
-    this.paint();
-  }
-
   private beginPan(): void { this.startX = this.panX; this.startY = this.panY; }
-  private updatePan(x: number, y: number): void { this.panX = this.startX + x; this.panY = this.startY + y; this.paint(); }
+  private updatePan(x: number, y: number): void { this.panX = this.startX + x; this.panY = this.startY + y; this.schedulePaint(); }
   private cancelPan(): void { this.panX = this.startX; this.panY = this.startY; this.paint(); }
-  private beginPinch(): void { this.startZoom = this.zoom; this.pinchPanX = this.panX; this.pinchPanY = this.panY; }
+  private beginPinch(anchorX: number, anchorY: number): void {
+    this.startZoom = this.zoom;
+    this.pinchPanX = this.panX;
+    this.pinchPanY = this.panY;
+    this.pinchMapX = (anchorX - this.panX) / this.zoom;
+    this.pinchMapY = (anchorY - this.panY) / this.zoom;
+  }
+  private updatePinch(scale: number, centerX: number, centerY: number): void {
+    const next: number = this.clampZoom(this.startZoom * scale);
+    this.zoom = next;
+    this.panX = centerX - this.pinchMapX * next;
+    this.panY = centerY - this.pinchMapY * next;
+    this.onZoom(Math.round(next * 1000) / 10);
+    this.schedulePaint();
+  }
   private cancelPinch(): void {
     this.zoom = this.startZoom; this.panX = this.pinchPanX; this.panY = this.pinchPanY;
     this.onZoom(Math.round(this.zoom * 1000) / 10); this.paint();
   }
 
-  private setZoom(value: number): void {
-    const next: number = Math.max(0.000001, Math.min(3, value));
+  private clampZoom(value: number): number {
+    return Math.max(0.001, Math.min(3, value));
+  }
+
+  private setZoomAt(value: number, anchorX: number, anchorY: number): void {
+    const next: number = this.clampZoom(value);
     const ratio: number = next / this.zoom;
-    this.panX = this.viewportWidth / 2 - (this.viewportWidth / 2 - this.panX) * ratio;
-    this.panY = this.viewportHeight / 2 - (this.viewportHeight / 2 - this.panY) * ratio;
+    this.panX = anchorX - (anchorX - this.panX) * ratio;
+    this.panY = anchorY - (anchorY - this.panY) * ratio;
     this.zoom = next;
     this.onZoom(Math.round(next * 1000) / 10);
+    this.schedulePaint();
+  }
+
+  private setZoom(value: number): void {
+    this.setZoomAt(value, this.viewportWidth / 2, this.viewportHeight / 2);
+  }
+
+  private animateZoomTo(target: number): void {
+    const start: number = this.zoom;
+    const began: number = Date.now();
+    const anchorX: number = this.viewportWidth / 2;
+    const anchorY: number = this.viewportHeight / 2;
+    const step = (): void => {
+      const progress: number = Math.min(1, (Date.now() - began) / 180);
+      const eased: number = 1 - Math.pow(1 - progress, 3);
+      this.setZoomAt(start + (target - start) * eased, anchorX, anchorY);
+      if (progress < 1) { setTimeout(step, 16); }
+    };
+    step();
+  }
+
+  private doubleTapZoom(x: number, y: number): void {
+    if (this.zoom < 2 - 1e-9) {
+      this.setZoomAt(2, x, y);
+    } else {
+      this.needsFit = true;
+      this.fit();
+      this.paint();
+    }
+  }
+
+  private handleTap(x: number, y: number): void {
+    const now: number = Date.now();
+    if (this.hasLastTap && now - this.lastTapTime <= 320 &&
+      Math.abs(x - this.lastTapX) <= 24 && Math.abs(y - this.lastTapY) <= 24) {
+      this.hasLastTap = false;
+      this.doubleTapZoom(x, y);
+      return;
+    }
+    this.hasLastTap = true;
+    this.lastTapTime = now;
+    this.lastTapX = x;
+    this.lastTapY = y;
+    this.selectAt(x, y);
+  }
+
+  private gesturePoint(event: GestureEvent): MindMapPosition {
+    const fingers = event.fingerList;
+    if (fingers !== undefined && fingers.length > 0) {
+      return { x: fingers[0].localX, y: fingers[0].localY };
+    }
+    return { x: this.viewportWidth / 2, y: this.viewportHeight / 2 };
+  }
+
+  private gestureCenter(event: GestureEvent): MindMapPosition {
+    const fingers = event.fingerList;
+    if (fingers !== undefined && fingers.length > 0) {
+      let x: number = 0;
+      let y: number = 0;
+      for (let index: number = 0; index < fingers.length; index++) {
+        x += fingers[index].localX;
+        y += fingers[index].localY;
+      }
+      return { x: x / fingers.length, y: y / fingers.length };
+    }
+    return { x: this.viewportWidth / 2, y: this.viewportHeight / 2 };
+  }
+
+  private hitNodeAt(x: number, y: number): CanvasNode | undefined {
+    const mapX: number = (x - this.panX) / this.zoom;
+    const mapY: number = (y - this.panY) / this.zoom;
+    return this.scene.nodes.find((node: CanvasNode) => mapX >= node.x - 8 && mapX <= node.x + node.width + 8 &&
+      mapY >= node.y - 8 && mapY <= node.y + node.height + 8);
+  }
+
+  private subtreeOf(nodeId: string): Set<string> {
+    const ids: Set<string> = new Set<string>();
+    ids.add(nodeId);
+    let changed: boolean = true;
+    while (changed) {
+      changed = false;
+      this.document.nodes.forEach((node: MindMapNode) => {
+        if (ids.has(node.parentId) && !ids.has(node.id)) { ids.add(node.id); changed = true; }
+      });
+    }
+    return ids;
+  }
+
+  beginNodeDragAt(x: number, y: number): boolean {
+    const node: CanvasNode | undefined = this.hitNodeAt(x, y);
+    if (node === undefined) { return false; }
+    this.pressedNodeId = node.id;
+    this.onSelect(node.id);
+    this.dragSubtree = this.subtreeOf(node.id);
+    this.dragStart = new Map<string, MindMapPosition>();
+    this.scene.nodes.forEach((item: CanvasNode) => { this.dragStart.set(item.id, { x: item.x, y: item.y }); });
+    this.dragMoved = false;
+    return true;
+  }
+
+  updateNodeDrag(offsetX: number, offsetY: number): void {
+    if (this.pressedNodeId === '') { return; }
+    const dx: number = offsetX / this.zoom;
+    const dy: number = offsetY / this.zoom;
+    if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) { this.dragMoved = true; }
+    const previous: Map<string, MindMapPosition> = new Map<string, MindMapPosition>();
+    this.scene.nodes.forEach((node: CanvasNode) => { previous.set(node.id, { x: node.x, y: node.y }); });
+    this.scene.nodes.forEach((node: CanvasNode) => {
+      const start: MindMapPosition | undefined = this.dragStart.get(node.id);
+      if (start === undefined) { return; }
+      if (this.dragSubtree.has(node.id)) {
+        node.x = start.x + dx;
+        node.y = start.y + dy;
+      } else {
+        node.x = start.x;
+        node.y = start.y;
+      }
+    });
+    this.pushNeighbours();
+    this.scene.nodes.forEach((node: CanvasNode) => {
+      if (this.dragSubtree.has(node.id)) { return; }
+      const from: MindMapPosition | undefined = previous.get(node.id);
+      if (from === undefined) { return; }
+      node.x = from.x + (node.x - from.x) * 0.35;
+      node.y = from.y + (node.y - from.y) * 0.35;
+    });
+    this.schedulePaint();
+  }
+
+  // Neighbours slide away while the finger is still down, instead of jumping on release.
+  private pushNeighbours(): void {
+    const dragged: CanvasNode | undefined = this.nodeIndex.get(this.pressedNodeId);
+    if (dragged === undefined) { return; }
+    const gap: number = 12;
+    this.scene.nodes.forEach((node: CanvasNode) => {
+      if (this.dragSubtree.has(node.id)) { return; }
+      const overlapX: number = (dragged.width + node.width) / 2 + gap -
+        Math.abs((dragged.x + dragged.width / 2) - (node.x + node.width / 2));
+      const overlapY: number = (dragged.height + node.height) / 2 + gap -
+        Math.abs((dragged.y + dragged.height / 2) - (node.y + node.height / 2));
+      if (overlapX <= 0 || overlapY <= 0) { return; }
+      if (overlapX < overlapY) {
+        node.x += node.x + node.width / 2 >= dragged.x + dragged.width / 2 ? overlapX : -overlapX;
+      } else {
+        node.y += node.y + node.height / 2 >= dragged.y + dragged.height / 2 ? overlapY : -overlapY;
+      }
+    });
+  }
+
+  endNodeDrag(): Record<string, MindMapPosition> | null {
+    if (this.pressedNodeId === '') { return null; }
+    const moved: boolean = this.dragMoved;
+    const positions: Record<string, MindMapPosition> = {};
+    if (moved) {
+      this.scene.nodes.forEach((node: CanvasNode) => {
+        positions[node.id] = { x: Math.round(node.x), y: Math.round(node.y) };
+      });
+    }
+    this.pressedNodeId = '';
+    this.dragSubtree.clear();
+    this.dragStart.clear();
+    this.dragMoved = false;
+    return moved ? positions : null;
+  }
+
+  private cancelNodeDrag(): void {
+    if (this.pressedNodeId === '') { return; }
+    this.pressedNodeId = '';
+    this.dragSubtree.clear();
+    this.dragStart.clear();
+    this.dragMoved = false;
+    this.rebuildScene();
     this.paint();
+  }
+
+  private schedulePaint(): void {
+    if (this.paintQueued) { return; }
+    this.paintQueued = true;
+    setTimeout((): void => { this.paintQueued = false; this.paint(); }, 0);
   }
 
   private color(resource: Resource, fallback: string): string {
@@ -401,7 +445,7 @@ export struct MindMapCanvas {
     }
     ctx.translate(this.panX, this.panY);
     ctx.scale(this.zoom, this.zoom);
-    if (this.viewMode === '3d') { this.paint3D(ctx, palette); } else { this.paint2D(ctx, palette); }
+    this.paint2D(ctx, palette);
     ctx.restore();
   }
 
@@ -448,9 +492,16 @@ export struct MindMapCanvas {
         ctx.strokeStyle = palette.border;
         ctx.lineWidth = 1;
       }
+      const lifted: boolean = selected || this.pressedNodeId === node.id;
+      ctx.shadowColor = palette.dark ? 'rgba(0,0,0,0.55)' : 'rgba(16,17,20,0.16)';
+      ctx.shadowBlur = lifted ? 12 : 7;
+      ctx.shadowOffsetY = lifted ? 6 : 3;
       ctx.beginPath();
       ctx.roundRect(node.x, node.y, node.width, node.height, 14);
       ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
       ctx.stroke();
       ctx.fillStyle = isRoot ? palette.onAccent : palette.text;
       ctx.font = isRoot ? 'bold 15vp sans-serif' : '15vp sans-serif';
@@ -470,103 +521,6 @@ export struct MindMapCanvas {
         ctx.textAlign = 'left';
       }
     });
-  }
-
-  private paint3D(ctx: CanvasRenderingContext2D, palette: CanvasPalette): void {
-    const projection: Projection = this.projection();
-    const projected: ProjectedNode[] = this.scene.nodes.map((node: CanvasNode) => this.projectNode(node, projection));
-    projected.forEach((item: ProjectedNode) => {
-      const parent: CanvasNode | undefined = this.nodeIndex.get(item.node.parentId);
-      if (!parent) { return; }
-      const parentProjected: ProjectedNode = this.projectNode(parent, projection);
-      const onBranch: boolean = this.selectedPath.has(item.node.id) && this.selectedPath.has(parent.id);
-      const averageScale: number = (item.scale + parentProjected.scale) / 2;
-      ctx.strokeStyle = onBranch ? palette.accent : palette.connector;
-      ctx.lineWidth = (onBranch ? 2.6 : 1.8) * averageScale;
-      ctx.beginPath();
-      const leftSide: boolean = item.node.side === 'left';
-      const startX: number = leftSide ? parentProjected.x - parentProjected.width / 2
-        : parentProjected.x + parentProjected.width / 2;
-      const startY: number = parentProjected.y;
-      const endX: number = leftSide ? item.x + item.width / 2 : item.x - item.width / 2;
-      const endY: number = item.y;
-      const middle: number = (startX + endX) / 2;
-      ctx.moveTo(startX, startY);
-      ctx.bezierCurveTo(middle, startY, middle, endY, endX, endY);
-      ctx.stroke();
-    });
-    this.orderCards(projected).forEach((item: ProjectedNode) => this.paintCard3D(ctx, palette, item));
-  }
-
-  private orderCards(items: ProjectedNode[]): ProjectedNode[] {
-    return items.sort((a: ProjectedNode, b: ProjectedNode) => {
-      const aLayer: number = a.node.id === this.selectedNodeId ? 1 : 0;
-      const bLayer: number = b.node.id === this.selectedNodeId ? 1 : 0;
-      return aLayer === bLayer ? b.z - a.z : aLayer - bLayer;
-    });
-  }
-
-  private paintCard3D(ctx: CanvasRenderingContext2D, palette: CanvasPalette, item: ProjectedNode): void {
-    const node: CanvasNode = item.node;
-    const scale: number = item.scale;
-    const x: number = item.x - item.width / 2;
-    const y: number = item.y - item.height / 2;
-    const radius: number = 14 * scale;
-    const lift: number = 10 * scale;
-    const selected: boolean = node.id === this.selectedNodeId;
-    const onBranch: boolean = this.selectedPath.has(node.id);
-    const isRoot: boolean = node.depth === 0;
-    ctx.fillStyle = palette.dark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(16, 17, 20, 0.14)';
-    ctx.beginPath();
-    ctx.roundRect(x + 5 * scale, y + lift + 5 * scale, item.width, item.height, radius);
-    ctx.fill();
-    const sideFactor: number = isRoot ? 0.72 : palette.dark ? 1.4 : 0.62;
-    ctx.fillStyle = this.shade(isRoot ? palette.accent : selected ? palette.soft : palette.surface, sideFactor);
-    ctx.beginPath();
-    ctx.roundRect(x + lift * 0.55, y + lift, item.width, item.height, radius);
-    ctx.fill();
-    ctx.fillStyle = isRoot ? palette.accent : selected ? palette.soft : palette.surface;
-    if (isRoot) {
-      ctx.strokeStyle = selected ? palette.onAccent : palette.accent;
-      ctx.lineWidth = (selected ? 2.5 : 1) * scale;
-    } else if (selected) {
-      ctx.strokeStyle = palette.accent;
-      ctx.lineWidth = 2.5 * scale;
-    } else if (onBranch) {
-      ctx.strokeStyle = palette.accent;
-      ctx.lineWidth = 1.8 * scale;
-    } else if (node.depth === 1) {
-      ctx.strokeStyle = palette.accent;
-      ctx.lineWidth = 1.2 * scale;
-    } else {
-      ctx.strokeStyle = palette.border;
-      ctx.lineWidth = 1 * scale;
-    }
-    ctx.beginPath();
-    ctx.roundRect(x, y, item.width, item.height, radius);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isRoot ? palette.onAccent : palette.text;
-    ctx.font = `${isRoot ? 'bold ' : ''}${Math.max(7, Math.round(15 * scale))}vp sans-serif`;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-    const lineHeight: number = Math.max(10, 22 * scale);
-    const firstLine: number = item.y - (node.lines.length - 1) * lineHeight / 2;
-    node.lines.forEach((line: string, index: number) => {
-      ctx.fillText(line, item.x, firstLine + index * lineHeight, Math.max(1, item.width - 16 * scale));
-    });
-    if (node.childCount > 0) {
-      const badgeRadius: number = 11 * scale;
-      ctx.fillStyle = palette.accent;
-      ctx.beginPath();
-      ctx.arc(x + item.width, item.y, badgeRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = palette.onAccent;
-      ctx.font = `${Math.max(6, Math.round((node.collapsed ? 10 : 14) * scale))}vp sans-serif`;
-      const badge: string = node.collapsed ? (node.hiddenCount > 99 ? '+99' : '+' + (node.hiddenCount || 0)) : '−';
-      ctx.fillText(badge, x + item.width, item.y);
-    }
-    ctx.textAlign = 'left';
   }
 
   private getPalette(): CanvasPalette {
@@ -591,27 +545,6 @@ export struct MindMapCanvas {
   private selectAt(x: number, y: number): void {
     const mapX: number = (x - this.panX) / this.zoom;
     const mapY: number = (y - this.panY) / this.zoom;
-    if (this.viewMode === '3d') {
-      const projection: Projection = this.projection();
-      const items: ProjectedNode[] = this.orderCards(this.scene.nodes.map((node: CanvasNode) =>
-        this.projectNode(node, projection)));
-      for (let index: number = items.length - 1; index >= 0; index--) {
-        const item: ProjectedNode = items[index];
-        const left: number = item.x - item.width / 2;
-        const top: number = item.y - item.height / 2;
-        const padding: number = 8 * item.scale;
-        if (mapX >= left - padding && mapX <= left + item.width + 12 * item.scale &&
-          mapY >= top - padding && mapY <= top + item.height + padding) {
-          this.onSelect(item.node.id);
-          const dx: number = mapX - (left + item.width);
-          const dy: number = mapY - item.y;
-          const radius: number = 12 * item.scale;
-          if (item.node.childCount > 0 && dx * dx + dy * dy <= radius * radius) { this.onToggle(item.node.id); }
-          return;
-        }
-      }
-      return;
-    }
     const hit: CanvasNode | undefined = this.scene.nodes.find((node: CanvasNode) => mapX >= node.x - 8 &&
       mapX <= node.x + node.width + 12 && mapY >= node.y - 8 && mapY <= node.y + node.height + 8);
     if (!hit) { return; }
@@ -625,7 +558,7 @@ export struct MindMapCanvas {
     Canvas(this.context)
       .width('100%').height('100%')
       .backgroundColor($r('app.color.fs_bg'))
-      .accessibilityText('思维导图画布。2D 单指平移；3D 单指旋转视角；双指平移或缩放；点击节点选中。')
+      .accessibilityText('思维导图画布。单指拖动节点，空白处平移；双指缩放或平移；双击放大；点击节点选中。')
       .onReady(() => {
         this.ready = true;
         this.rebuildScene();
@@ -638,21 +571,36 @@ export struct MindMapCanvas {
         this.updateViewport(Number(area.width), Number(area.height));
       })
       .gesture(GestureGroup(GestureMode.Exclusive,
-        PinchGesture().onActionStart(() => { this.beginPinch(); })
-          .onActionUpdate((event: GestureEvent) => { this.setZoom(this.startZoom * event.scale); })
+        PinchGesture().onActionStart((event: GestureEvent) => {
+          const center = this.gestureCenter(event);
+          this.beginPinch(center.x, center.y);
+        })
+          .onActionUpdate((event: GestureEvent) => {
+            const center = this.gestureCenter(event);
+            this.updatePinch(event.scale, center.x, center.y);
+          })
           .onActionCancel(() => { this.cancelPinch(); }),
         PanGesture({ fingers: 1, distance: 5 })
-          .onActionStart(() => { if (this.viewMode === '3d') { this.beginRotate(); } else { this.beginPan(); } })
+          .onActionStart((event: GestureEvent) => {
+            const point = this.gesturePoint(event);
+            if (!this.beginNodeDragAt(point.x, point.y)) { this.beginPan(); }
+          })
           .onActionUpdate((event: GestureEvent) => {
-            if (this.viewMode === '3d') { this.updateRotate(event.offsetX, event.offsetY); }
+            if (this.pressedNodeId !== '') { this.updateNodeDrag(event.offsetX, event.offsetY); }
             else { this.updatePan(event.offsetX, event.offsetY); }
           })
-          .onActionCancel(() => { if (this.viewMode === '3d') { this.cancelRotate(); } else { this.cancelPan(); } }),
+          .onActionEnd(() => {
+            const positions = this.endNodeDrag();
+            if (positions !== null) { this.onMoveNodes(positions); }
+          })
+          .onActionCancel(() => {
+            if (this.pressedNodeId !== '') { this.cancelNodeDrag(); } else { this.cancelPan(); }
+          }),
         PanGesture({ fingers: 2, distance: 5 }).onActionStart(() => { this.beginPan(); })
           .onActionUpdate((event: GestureEvent) => { this.updatePan(event.offsetX, event.offsetY); })
           .onActionCancel(() => { this.cancelPan(); }),
         TapGesture().onAction((event: GestureEvent) => {
-          if (event.fingerList.length > 0) { this.selectAt(event.fingerList[0].localX, event.fingerList[0].localY); }
+          if (event.fingerList.length > 0) { this.handleTap(event.fingerList[0].localX, event.fingerList[0].localY); }
         })
       ))
   }
