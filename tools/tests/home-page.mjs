@@ -191,15 +191,13 @@ test('paste preserves an existing draft and accepts raw long text without trunca
   } finally { delete globalThis.flowSpaceTestPasteboard; }
 });
 
-test('home keeps the 9.1 hierarchy, emphasized generate button and denser recent cards', () => {
-  assert.match(pageSource, /Text\('新建思维导图'\)\.fontSize\(35\)\.fontWeight\(FontWeight\.Bold\)/);
-  assert.ok(pageSource.includes("Text('输入主题或粘贴长文，生成可编辑、可导出的思维导图')"), '缺少定位说明');
-  assert.ok(pageSource.includes('padding({ top: 16, bottom: 2 })'), '主标题留白');
-  assert.ok(pageSource.includes('constraintSize({ minHeight: 56 })'), '生成按钮需更高');
-  assert.ok(pageSource.includes("fontSize(17).fontWeight(FontWeight.Bold)"), '生成按钮文字需强调');
-  assert.ok(pageSource.includes('this.longText ? 180 : 104'), '输入框高度');
-  assert.ok(pageSource.includes("Text('点一下填入输入框')"), '示例需说明点击即填入');
-  const recents = pageSource.slice(pageSource.indexOf('private recent()'), pageSource.indexOf('private videoHeader()'));
-  assert.ok(recents.includes('.width(36).height(36).borderRadius(10)'), '最近导图卡片图标需收紧');
-  assert.ok(recents.includes(".padding(12).backgroundColor(Color.Transparent)"), '最近导图卡片内边距需收紧');
+test('home introduces the FlowSpace mark and separates generation from the example map', () => {
+  assert.match(pageSource, /Stack\(\) \{ brandMark\(\) \}/);
+  assert.ok(pageSource.includes("Text('FlowSpace').fontSize(29)"), '首页显示品牌名称');
+  assert.ok(pageSource.includes("Text('AI 思维导图')"), '显示工具定位');
+  assert.ok(pageSource.includes(".id('home-generate')") && pageSource.includes('minHeight: 48'), '生成入口适配触控');
+  assert.ok(pageSource.includes('this.longText ? 180 : 104'), '主题和长文输入保留不同高度');
+  assert.match(pageSource, /this\.recent\(\) \}\s*ListItem\(\) \{ this\.exampleLink\(\)/);
+  assert.ok(pageSource.includes(".id('home-example').onClick(() => this.onOpenExample())"), '示例导图可以打开');
+  assert.doesNotMatch(pageSource, /Text\('新建思维导图'\)/);
 });

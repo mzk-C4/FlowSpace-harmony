@@ -96,8 +96,8 @@ export struct LibraryPage {
   resourceRow(resource: LearningResource) {
     Button({ type: ButtonType.Normal }) {
       Row({ space: 12 }) {
-        Row() { appSymbol($r('sys.symbol.book'), 23, $r('app.color.fs_muted')) }
-          .width(28).height(44).justifyContent(FlexAlign.Center)
+        Stack() { appSymbol($r('sys.symbol.book'), 20, $r('app.color.fs_accent')) }
+          .width(36).height(36).borderRadius(10).backgroundColor($r('app.color.fs_group'))
         Column({ space: 5 }) {
           Text(resource.title).fontSize(16).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.fs_text')).width('100%').textAlign(TextAlign.Start)
@@ -138,7 +138,7 @@ export struct LibraryPage {
         .backgroundColor($r('app.color.fs_soft')).onClick(() => this.onOpenLesson('ring'))
       Search({ value: this.query, placeholder: '搜索主题、来源或访问条件' })
         .height(48).textFont({ size: 16 }).placeholderFont({ size: 16 }).fontColor($r('app.color.fs_text'))
-        .backgroundColor($r('app.color.fs_surface')).borderRadius(13)
+        .backgroundColor($r('app.color.fs_group')).borderRadius(12)
         .accessibilityText('搜索资料，支持标题、主题、来源、许可和访问条件')
         .onChange((value: string) => { this.query = value; this.filterResources(); })
       Row({ space: 4 }) {
@@ -180,7 +180,7 @@ export struct LibraryPage {
           }, (resource: LearningResource) => resource.id)
         }.width('100%').layoutWeight(1).cachedCount(4).scrollBar(BarState.Auto)
           .backgroundColor($r('app.color.fs_surface')).borderRadius(18).clip(true)
-          .divider({ strokeWidth: 0.5, color: $r('app.color.fs_border'), startMargin: 55, endMargin: 15 })
+          .divider({ strokeWidth: 0.5, color: $r('app.color.fs_border'), startMargin: 63, endMargin: 15 })
       }
       Text('公开阅读不等于开源。详情中可查看来源与许可。')
         .fontSize(11).lineHeight(17).fontColor($r('app.color.fs_muted')).width('100%')

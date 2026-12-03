@@ -29,7 +29,7 @@ assert.ok(canvas.includes('beginNodeDragAt(') && canvas.includes('updateNodeDrag
 assert.ok(canvas.includes('updatePinch(') && canvas.includes('doubleTapZoom('), '画布缺少双指缩放或双击');
 assert.ok(canvas.includes('clampZoom('), '画布缺少缩放范围限制');
 assert.ok(layout.includes('applyFreePositions('), '布局未读取自由坐标');
-assert.ok(diy.includes('用自然语言生成或修改导图'), 'DIY 缺少自然语言输入入口');
+assert.ok(diy.includes(".id('open-chat')") && diy.includes(".onClick(() => this.openPanel('chat'))"), 'DIY 缺少自然语言输入入口');
 assert.ok(diy.includes("requestFocus('chat-input')"), 'DIY 对话输入未自动聚焦');
 const build = read(join(root, 'build-profile.json5'));
 assert.ok(build.includes('6.1.1(24)'), '工程未使用 API 24');

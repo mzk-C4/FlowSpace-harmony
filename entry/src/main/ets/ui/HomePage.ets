@@ -129,23 +129,20 @@ export struct HomePage {
 
   @Builder
   private header() {
-    Column({ space: 12 }) {
-      Row({ space: 8 }) {
-        brandMark()
-        Text('FlowSpace').fontSize(19).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
-        Blank()
-        Button({ type: ButtonType.Normal }) {
-          Row({ space: 5 }) {
-            appSymbol($r('sys.symbol.square_and_pencil'), 16, $r('app.color.fs_accent'))
-            Text('手动创建').fontSize(14).fontColor($r('app.color.fs_accent'))
-          }
-        }.height(44).padding({ left: 8, right: 2 }).backgroundColor(Color.Transparent)
-          .enabled(!this.busy).onClick(() => this.onNewMap()).id('home-new')
-      }.width('100%')
-      Text('新建思维导图').fontSize(35).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
-      Text('输入主题或粘贴长文，生成可编辑、可导出的思维导图')
-        .fontSize(14).lineHeight(20).fontColor($r('app.color.fs_muted'))
-    }.alignItems(HorizontalAlign.Start).width('100%').padding({ top: 16, bottom: 2 })
+    Row({ space: 10 }) {
+      Stack() { brandMark() }
+        .width(54).height(54).borderRadius(16).backgroundColor($r('app.color.fs_soft'))
+        .accessibilityLevel('no')
+      Column({ space: 3 }) {
+        Text('FlowSpace').fontSize(29).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
+          .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text('AI 思维导图').fontSize(14).fontColor($r('app.color.fs_muted'))
+      }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+      Button('手动创建', { type: ButtonType.Normal }).height(44).padding({ left: 6, right: 0 })
+        .fontSize(14).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_accent'))
+        .backgroundColor(Color.Transparent).enabled(!this.busy)
+        .onClick(() => this.onNewMap()).id('home-new')
+    }.width('100%').padding({ top: 18, bottom: 2 })
   }
 
   @Builder
@@ -214,10 +211,10 @@ export struct HomePage {
             else { this.pasteError = '粘贴未完成，请再试一次。'; }
           })
       }.width('100%')
-      TextArea({ text: this.draft, placeholder: this.longText ? '粘贴课堂笔记、文章或会议记录…' : '想整理什么？例如，信号与系统的复习提纲。' })
+      TextArea({ text: this.draft, placeholder: this.longText ? '粘贴要整理的笔记、文章或会议记录…' : '输入主题，例如，信号与系统复习提纲。' })
         .width('100%').height(this.longText ? 180 : 104).padding({ top: 12, left: 6, right: 6, bottom: 6 })
         .fontSize(17).fontColor($r('app.color.fs_text')).placeholderColor($r('app.color.fs_muted'))
-        .backgroundColor($r('app.color.fs_surface')).enabled(!this.busy)
+        .backgroundColor(Color.Transparent).enabled(!this.busy)
         .accessibilityText('输入主题或长文，最多两万字').id('home-input')
         .onChange((value: string) => this.updateDraft(value))
       if (this.pasteError) {
@@ -236,25 +233,24 @@ export struct HomePage {
         Text('已保留这段输入。请缩短至 20,000 字以内再生成。')
           .fontSize(14).fontColor($r('app.color.fs_danger')).width('100%').id('home-over-limit')
       }
+      Divider().color($r('app.color.fs_border')).strokeWidth(0.5)
       Button({ type: ButtonType.Normal }) {
         Row({ space: 8 }) {
           appSymbol($r('sys.symbol.wand_and_stars'), 20, $r('app.color.fs_on_accent'))
           Text(this.generating ? '生成中…' : '生成导图').fontColor($r('app.color.fs_on_accent')).fontSize(17).fontWeight(FontWeight.Bold)
         }
-      }.width('100%').constraintSize({ minHeight: 56 }).borderRadius(14).padding(12)
+      }.width('100%').constraintSize({ minHeight: 48 }).borderRadius(12).padding(10)
         .backgroundColor($r('app.color.fs_accent')).accessibilityText('生成思维导图').id('home-generate')
         .enabled(!this.busy && this.draft.trim().length > 0 && this.draft.length <= 20000).onClick(() => this.generate())
       this.generationStatus()
-    }.width('100%').padding(16).borderRadius(20).backgroundColor($r('app.color.fs_surface'))
+    }.width('100%').padding(16).borderRadius(22).backgroundColor($r('app.color.fs_group'))
+      .border({ width: 0.5, color: $r('app.color.fs_border') })
   }
 
   @Builder
   private examples() {
     Column({ space: 6 }) {
-      Row() {
-        Text('示例主题').fontSize(14).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_muted')).layoutWeight(1)
-        Text('点一下填入输入框').fontSize(12).fontColor($r('app.color.fs_muted'))
-      }.width('100%')
+      Text('示例主题').fontSize(13).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_muted')).width('100%')
       Row({ space: 8 }) {
         ForEach(HOME_EXAMPLES, (example: HomeExample) => {
           Button(example.title, { type: ButtonType.Normal }).layoutWeight(1).constraintSize({ minHeight: 44 })
@@ -268,15 +264,10 @@ export struct HomePage {
   @Builder
   private recent() {
     Column({ space: 8 }) {
-      Row() {
-        Text('最近导图').fontSize(23).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text')).layoutWeight(1)
-        Button('打开示例', { type: ButtonType.Normal }).height(44).padding({ left: 12, right: 2 })
-          .fontSize(15).fontColor($r('app.color.fs_accent')).backgroundColor(Color.Transparent)
-          .enabled(!this.busy).accessibilityText('打开可编辑的本地示例导图').id('home-example').onClick(() => this.onOpenExample())
-      }.width('100%')
+      Text('最近导图').fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text')).width('100%')
       Column() {
         if (this.documents.length === 0) {
-          Text('暂无最近导图。打开示例即可试用编辑、撤销和导出。')
+          Text('创建或打开过的导图会出现在这里。')
             .fontSize(15).lineHeight(23).fontColor($r('app.color.fs_muted')).width('100%').padding(16)
         } else {
           ForEach(this.recentDocuments(), (doc: DocumentSummary, index: number) => {
@@ -298,6 +289,23 @@ export struct HomePage {
         }
       }.width('100%').borderRadius(16).clip(true).backgroundColor($r('app.color.fs_surface'))
     }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  private exampleLink() {
+    Button({ type: ButtonType.Normal }) {
+      Row({ space: 12 }) {
+        Stack() { appSymbol($r('sys.symbol.rectangle_3_group'), 24, $r('app.color.fs_accent')) }
+          .width(44).height(44).backgroundColor($r('app.color.fs_soft')).borderRadius(12)
+        Column({ space: 4 }) {
+          Text('打开示例导图').fontSize(13).fontColor($r('app.color.fs_accent'))
+          Text('信号与系统').fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        appSymbol($r('sys.symbol.chevron_right'), 14, $r('app.color.fs_muted'))
+      }.width('100%')
+    }.width('100%').height('auto').constraintSize({ minHeight: 72 }).padding(12).borderRadius(18)
+      .backgroundColor($r('app.color.fs_group')).border({ width: 0.5, color: $r('app.color.fs_border') })
+      .enabled(!this.busy).accessibilityText('打开可编辑的本地示例导图').id('home-example').onClick(() => this.onOpenExample())
   }
 
   @Builder
@@ -370,7 +378,7 @@ export struct HomePage {
           .backgroundColor($r('app.color.fs_soft')).fontColor($r('app.color.fs_accent'))
           .onClick(() => this.onOpenResource(resource))
       }
-    }.padding(16).width('100%').alignItems(HorizontalAlign.Start).borderRadius(16).backgroundColor($r('app.color.fs_surface'))
+    }.padding(16).width('100%').alignItems(HorizontalAlign.Start).borderRadius(18).backgroundColor($r('app.color.fs_group'))
   }
 
   build() {
@@ -379,6 +387,7 @@ export struct HomePage {
       ListItem() { this.composer() }
       ListItem() { this.examples() }
       ListItem() { this.recent() }
+      ListItem() { this.exampleLink() }
       ListItem() { this.videoHeader() }
       LazyForEach(this.videoSource, (resource: LearningResource) => {
         ListItem() { this.videoCard(resource) }

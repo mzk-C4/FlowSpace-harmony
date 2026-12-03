@@ -6,9 +6,9 @@ export function appSymbol(icon: Resource, size: number, tint: ResourceColor) {
 
 @Builder
 export function brandMark() {
-  Row({ space: -2 }) {
-    Circle().width(22).height(22).fill(Color.Transparent).stroke($r('app.color.fs_accent')).strokeWidth(4.5)
-    Circle().width(14).height(14).fill(Color.Transparent).stroke($r('app.color.fs_accent')).strokeWidth(3.5)
+  Row({ space: -5 }) {
+    Circle().width(28).height(28).fill(Color.Transparent).stroke($r('app.color.fs_accent')).strokeWidth(4.5)
+    Circle().width(18).height(18).fill(Color.Transparent).stroke($r('app.color.fs_accent')).strokeWidth(4)
   }.alignItems(VerticalAlign.Bottom).accessibilityLevel('no')
 }
 

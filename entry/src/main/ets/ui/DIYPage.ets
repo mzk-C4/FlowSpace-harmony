@@ -427,7 +427,7 @@ export struct DIYPage {
     Column() {
       Row() {
         Column({ space: 3 }) {
-          Text(this.document.title).fontSize(23).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
+          Text(this.document.title).fontSize(24).fontWeight(FontWeight.Bold).fontColor($r('app.color.fs_text'))
             .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
           Text((this.candidateSummary && this.canApply ? '未应用' : this.saveStatus) +
             ' · ' + this.document.nodes.length + ' 个节点').fontSize(13)
@@ -469,7 +469,7 @@ export struct DIYPage {
           IconButton({ icon: $r('sys.symbol.plus'), label: '放大画布', onActivate: () => { this.zoomSignal++; } })
           Divider().vertical(true).height(20).color($r('app.color.fs_border'))
           IconButton({ icon: $r('sys.symbol.scope'), label: '适应画布', onActivate: () => { this.fitSignal++; } })
-        }.borderRadius(22).backgroundColor($r('app.color.fs_surface'))
+        }.borderRadius(12).backgroundColor($r('app.color.fs_surface'))
           .border({ width: 0.5, color: $r('app.color.fs_border') }).margin(12)
       }.width('100%').layoutWeight(1).clip(true)
       Divider().color($r('app.color.fs_border')).strokeWidth(0.5)
@@ -492,13 +492,13 @@ export struct DIYPage {
           Row({ space: 9 }) {
             appSymbol($r('sys.symbol.wand_and_stars'), 19, $r('app.color.fs_accent'))
             Column({ space: 1 }) {
-              Text(this.document.nodes.length <= 1 ? '描述一个主题，生成第一张导图…' : '用自然语言生成或修改导图…')
+              Text(this.document.nodes.length <= 1 ? '描述主题，生成导图' : '继续整理')
                 .fontSize(14).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_accent')).maxLines(1)
               Text(this.scopeLabel()).fontSize(11).fontColor($r('app.color.fs_muted')).maxLines(1)
             }.layoutWeight(1).alignItems(HorizontalAlign.Start)
             appSymbol($r('sys.symbol.arrow_up'), 18, $r('app.color.fs_accent'))
           }.width('100%')
-        }.width('100%').height(48).borderRadius(24).backgroundColor($r('app.color.fs_soft')).id('open-chat')
+        }.width('100%').constraintSize({ minHeight: 48 }).borderRadius(12).backgroundColor($r('app.color.fs_soft')).id('open-chat')
           .accessibilityText('自然语言生成或修改导图').onClick(() => this.openPanel('chat'))
       }.padding({ left: 16, right: 16, top: 4, bottom: 7 }).backgroundColor($r('app.color.fs_surface')).width('100%')
     }.width('100%').height('100%').backgroundColor($r('app.color.fs_bg'))

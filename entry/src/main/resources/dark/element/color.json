@@ -2,15 +2,15 @@
   "color": [
     {
       "name": "fs_bg",
-      "value": "#101114"
+      "value": "#111113"
     },
     {
       "name": "fs_surface",
-      "value": "#1C1D22"
+      "value": "#19191D"
     },
     {
       "name": "fs_group",
-      "value": "#2C2D35"
+      "value": "#222226"
     },
     {
       "name": "fs_text",
@@ -18,23 +18,23 @@
     },
     {
       "name": "fs_muted",
-      "value": "#B9BAC4"
+      "value": "#AAAAB2"
     },
     {
       "name": "fs_accent",
-      "value": "#B1AEFF"
+      "value": "#79BAFF"
     },
     {
       "name": "fs_on_accent",
-      "value": "#171630"
+      "value": "#101824"
     },
     {
       "name": "fs_soft",
-      "value": "#313046"
+      "value": "#1D304A"
     },
     {
       "name": "fs_border",
-      "value": "#393B44"
+      "value": "#34343A"
     },
     {
       "name": "fs_connector",
@@ -46,7 +46,7 @@
     },
     {
       "name": "fs_danger",
-      "value": "#FF9DA6"
+      "value": "#FFA4AD"
     },
     {
       "name": "fs_study_start",

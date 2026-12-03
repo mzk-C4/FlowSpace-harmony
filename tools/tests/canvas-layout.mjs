@@ -220,10 +220,11 @@ function recordingContext() {
     fillText(text){this.calls.push({kind:'text',text,color:this.fillStyle});}
   };
 }
-const paletteFiles={
-  light:JSON.parse(readFileSync(join(root,'entry/src/main/resources/base/element/color.json'),'utf8')).color,
-  dark:JSON.parse(readFileSync(join(root,'entry/src/main/resources/dark/element/color.json'),'utf8')).color
-};
+function readPalette(mode) {
+  const file = join(root, 'entry/src/main/resources', mode, 'element/color.json');
+  return Object.fromEntries(JSON.parse(readFileSync(file, 'utf8')).color.map(({ name, value }) => [name, value.toLowerCase()]));
+}
+const paletteFiles = { light: readPalette('base'), dark: readPalette('dark') };
 function attachHost(c) {
   const state={mode:'light',reads:0,subscribed:null,unsubscribed:[],next:7};
   const app={on(type,callback){assert.equal(type,'environment');state.subscribed=callback;return state.next;},
@@ -231,9 +232,9 @@ function attachHost(c) {
   c.getUIContext=()=>({getHostContext:()=>({getApplicationContext:()=>app,
     resourceManager:{getColorSync(resource){
       state.reads++;
-      const color=paletteFiles[state.mode].find(item=>resource==='app.color.'+item.name);
+      const color=paletteFiles[state.mode][resource.replace('app.color.', '')];
       assert.ok(color,'unknown semantic canvas color '+resource);
-      return Number.parseInt(color.value.slice(1),16);
+      return Number.parseInt(color.slice(1),16);
     }}})});
   return state;
 }
@@ -245,7 +246,7 @@ test('500-node painting uses cached parent index and palette, including selected
     const index=c.nodeIndex; let gets=0; const get=index.get.bind(index); index.get=id=>{gets++;return get(id);};
     c.scene.nodes.find=()=>{throw Error('paint must not perform per-node linear parent lookup');};
     c.selectedNodeId='n1'; c.paint(); assert.equal(gets,500); assert.equal(host.reads,8);
-    assert.ok(c.context.calls.some(call=>call.kind==='fill'&&call.color.toUpperCase()==='#ECECFA'));
+    assert.ok(c.context.calls.some(call=>call.kind==='fill'&&call.color.toUpperCase()===paletteFiles.light.fs_soft.toUpperCase()));
     assert.ok(c.context.calls.some(call=>call.kind==='stroke'&&call.width===2.5));
     const dots=c.context.calls.filter(call=>call.kind==='dot').length;
     assert.ok(dots>0&&dots<1000,'grid work must scale with viewport rather than scene size');
@@ -263,8 +264,8 @@ test('appearance and system configuration repaint with dark on-accent contrast a
     assert.ok(host.subscribed); assert.ok(c.context.calls.some(call=>call.kind==='text'&&call.color==='#ffffff'));
     host.mode='dark'; c.appearance='dark'; c.refreshAppearance(); await new Promise(resolve=>setTimeout(resolve,10));
     const root=c.scene.nodes[0],rootLabel=root.lines[0];
-    assert.equal(c.context.calls.filter(call=>call.kind==='text'&&call.text===rootLabel).at(-1).color,'#171630');
-    assert.ok(c.context.calls.some(call=>call.kind==='fill'&&call.color==='#b1aeff'));
+    assert.equal(c.context.calls.filter(call=>call.kind==='text'&&call.text===rootLabel).at(-1).color,paletteFiles.dark.fs_on_accent);
+    assert.ok(c.context.calls.some(call=>call.kind==='fill'&&call.color===paletteFiles.dark.fs_accent));
     c.appearance='system'; host.mode='light'; const reads=host.reads;
     host.subscribed.onConfigurationUpdated({colorMode:1}); await new Promise(resolve=>setTimeout(resolve,10));
     assert.equal(host.reads,reads+8);
@@ -286,8 +287,8 @@ test('solid semantic colors stay visible when the resource backend returns zero'
   const c = controller(document(1));
   c.getUIContext = () => ({getHostContext: () => ({config:{colorMode:0},resourceManager:{getColorSync: () => 0}})});
   try {
-    assert.equal(c.getPalette().accent.toLowerCase(), '#b1aeff');
-    assert.equal(c.getPalette().onAccent.toLowerCase(), '#171630');
+    assert.equal(c.getPalette().accent.toLowerCase(), paletteFiles.dark.fs_accent);
+    assert.equal(c.getPalette().onAccent.toLowerCase(), paletteFiles.dark.fs_on_accent);
   } finally { delete globalThis.$r; }
 });
 
@@ -328,13 +329,14 @@ test('selected branch paints its whole root-to-node path in accent and distingui
     c.refreshSelection();
     c.paint();
     const strokes = c.context.calls.filter(call => call.kind === 'stroke');
-    assert.ok(strokes.some(call => call.color.toUpperCase() === '#5354C7' && call.width === 2.6),
+    const accent = paletteFiles.light.fs_accent.toUpperCase();
+    assert.ok(strokes.some(call => call.color.toUpperCase() === accent && call.width === 2.6),
       'selected branch connector is accent and thicker');
     assert.ok(strokes.some(call => call.color.toUpperCase() === '#81849B' && call.width === 1.8),
       'sibling connector stays neutral and thinner');
-    assert.ok(strokes.some(call => call.color.toUpperCase() === '#5354C7' && call.width === 1.2),
+    assert.ok(strokes.some(call => call.color.toUpperCase() === accent && call.width === 1.2),
       'level-one sibling keeps a light accent border');
-    assert.ok(strokes.some(call => call.color.toUpperCase() === '#5354C7' && call.width === 2.5),
+    assert.ok(strokes.some(call => call.color.toUpperCase() === accent && call.width === 2.5),
       'selected node keeps the strong accent border');
   } finally { delete globalThis.$r; }
 });

@@ -529,14 +529,14 @@ export struct MindMapCanvas {
     const dark: boolean = this.appearance === 'dark' || (this.appearance === 'system' &&
       host?.config?.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
     this.palette = {
-      surface: this.color($r('app.color.fs_surface'), dark ? '#1C1D22' : '#FFFFFF'),
+      surface: this.color($r('app.color.fs_surface'), dark ? '#19191D' : '#FFFFFF'),
       text: this.color($r('app.color.fs_text'), dark ? '#F5F5F7' : '#1D1D1F'),
-      border: this.color($r('app.color.fs_border'), dark ? '#393B44' : '#DADAE2'),
-      accent: this.color($r('app.color.fs_accent'), dark ? '#B1AEFF' : '#5354C7'),
-      onAccent: this.color($r('app.color.fs_on_accent'), dark ? '#171630' : '#FFFFFF'),
-      soft: this.color($r('app.color.fs_soft'), dark ? '#313046' : '#ECECFA'),
+      border: this.color($r('app.color.fs_border'), dark ? '#34343A' : '#DEDEE3'),
+      accent: this.color($r('app.color.fs_accent'), dark ? '#79BAFF' : '#0066CC'),
+      onAccent: this.color($r('app.color.fs_on_accent'), dark ? '#101824' : '#FFFFFF'),
+      soft: this.color($r('app.color.fs_soft'), dark ? '#1D304A' : '#E9F2FF'),
       connector: this.color($r('app.color.fs_connector'), '#81849B'),
-      grid: this.color($r('app.color.fs_grid'), dark ? '#2B2D36' : '#DEDFE7'),
+      grid: this.color($r('app.color.fs_grid'), dark ? '#2B2D36' : '#E6E7EC'),
       dark: dark
     };
     return this.palette;

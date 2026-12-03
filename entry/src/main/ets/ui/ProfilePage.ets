@@ -85,8 +85,8 @@ struct ProfileDocumentRow {
             .onClick(() => { this.onDelete(this.summary); })
         }.width('100%')
       }
-    }.width('100%').alignItems(HorizontalAlign.Start).padding(16)
-      .backgroundColor($r('app.color.fs_surface')).borderRadius(16)
+    }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: 12, right: 10, top: 7, bottom: 7 })
+      .backgroundColor($r('app.color.fs_group')).borderRadius(12)
 
   }
 }
@@ -261,7 +261,7 @@ export struct ProfilePage {
             this.settingsRow('从 JSON 备份恢复', $r('sys.symbol.square_and_arrow_down'), '', () => this.onImport())
             Text('恢复后会创建副本。可在编辑器中导出导图。').fontSize(13).lineHeight(20)
               .fontColor($r('app.color.fs_muted')).width('100%').padding({ left: 16, right: 16, bottom: 12 })
-          }.width('100%').borderRadius(16).backgroundColor($r('app.color.fs_surface'))
+          }.width('100%').borderRadius(18).backgroundColor($r('app.color.fs_group'))
           this.sectionTitle('偏好设置')
           Column({ space: 10 }) {
             Text('外观').fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
@@ -277,7 +277,7 @@ export struct ProfilePage {
                 .selectedColor($r('app.color.fs_accent')).accessibilityText('减少动效')
                 .onChange((value: boolean) => { this.motionDraft = value; })
             }.width('100%')
-          }.width('100%').alignItems(HorizontalAlign.Start).padding(16).borderRadius(16).backgroundColor($r('app.color.fs_surface'))
+          }.width('100%').alignItems(HorizontalAlign.Start).padding(16).borderRadius(18).backgroundColor($r('app.color.fs_group'))
           Column() {
             this.settingsRow('AI 服务', $r('sys.symbol.connection'), this.connectionOpen ? '收起' : '连接设置',
               () => { this.connectionOpen = !this.connectionOpen; })
@@ -289,7 +289,7 @@ export struct ProfilePage {
                 .fontSize(14).lineHeight(22).fontColor($r('app.color.fs_muted'))
                 .padding({ left: 16, right: 16, bottom: 16 }).width('100%')
             }
-          }.width('100%').borderRadius(16).clip(true).backgroundColor($r('app.color.fs_surface'))
+          }.width('100%').borderRadius(18).clip(true).backgroundColor($r('app.color.fs_group'))
           if (this.settingsDirty()) {
             Button('保存更改', { type: ButtonType.Normal }).height(48).width('100%').borderRadius(14)
               .fontColor($r('app.color.fs_on_accent')).backgroundColor($r('app.color.fs_accent')).onClick(() => this.saveSettings())

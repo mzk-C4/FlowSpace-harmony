@@ -353,11 +353,12 @@ test('static mobile contracts include four tabs, keyboard-safe controls and no z
   assert.equal([...html.matchAll(/class="nav-item[^\"]*" data-page=/g)].length, 4);
   assert.match(html, /viewport-fit=cover/);
   assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
-  assert.match(html, /@media\(max-width:360px\)/);
-  assert.match(html, /@media\(pointer:coarse\)\{input,textarea,select\{font-size:16px!important;min-height:44px\}/);
-  assert.match(html, /max-height:85dvh/);
-  assert.match(html, /env\(safe-area-inset-bottom\)/);
-  assert.match(html, /prefers-reduced-motion:reduce/);
+  assert.match(html, /@media\s*\(max-width:\s*360px\)/);
+  assert.match(html, /@media\s*\(pointer:\s*coarse\)\s*\{\s*input,\s*textarea,\s*select\s*\{\s*font-size:\s*max\(16px,\s*1em\)/);
+  assert.match(html, /input,\s*textarea,\s*select\s*\{\s*border:[^}]*min-height:\s*44px/);
+  assert.match(html, /max-height:\s*84dvh/);
+  assert.match(html, /env\(safe-area-inset-bottom,\s*0px\)/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
 });
 
 test('the example remains directly usable offline even after deleting all documents', async () => {
@@ -476,17 +477,18 @@ test('theme selection, system dark changes and reduced motion update rendering a
   assert.equal(app.hasClass('reduce-motion'), false);
 });
 
-test('Apple-style page contracts remove promotional chrome and keep small-screen and desktop alternatives', () => {
-  assert.match(html, /--bg:#F5F5F7;--surface:#FFFFFF;--text:#1D1D1F/);
-  assert.match(html, /--accent:#5354C7/);
-  assert.match(html, /html\[data-theme=dark\]\{--bg:#101114;--surface:#1C1D22/);
-  assert.match(html, /--accent:#B1AEFF/);
-  assert.match(html, /<h1>新建思维导图<\/h1>/);
-  assert.doesNotMatch(html, /A LITTLE CLARITY|A GOOD PLACE TO BEGIN|让想法<br>|class="desktop-note"|class="screen-label"/);
-  assert.match(html, /grid-template-columns:minmax\(0,1fr\) 300px/);
-  assert.match(html, /@media\(max-width:760px\)/);
-  assert.match(html, /\.editor-grid\{display:block\}/);
-  assert.match(html, /\.chip\.active\{background:var\(--surface\)/);
+test('FlowSpace home uses its brand mark and keeps responsive editor contracts', () => {
+  assert.match(html, /--panel:\s*#f5f5f7;\s*--text:\s*#1d1d1f/i);
+  assert.match(html, /--accent:\s*#0066cc/i);
+  assert.match(html, /html\[data-theme="dark"\]\s*\{\s*--bg:\s*#111113/i);
+  assert.match(html, /--accent:\s*#79baff/i);
+  assert.match(html, /<span class="home-logo" aria-hidden="true"><\/span>/);
+  assert.match(html, /<h1>FlowSpace<\/h1>/);
+  assert.doesNotMatch(html, /<h1>新建思维导图|PLATE 01|class="screen-label"/);
+  assert.match(html, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+clamp\(/);
+  assert.match(html, /@media\s*\(max-width:\s*760px\)/);
+  assert.match(html, /\.editor-grid\s*\{\s*display:\s*block/);
+  assert.match(html, /#resource-chips\s+\.chip\.active\s*\{\s*background:\s*var\(--surface\)/);
   assert.match(html, /role="group" aria-roledescription="思维导图"/);
   const app = runtime({ width: 320, height: 260 });
   app.run('openExample();fitMap()');
