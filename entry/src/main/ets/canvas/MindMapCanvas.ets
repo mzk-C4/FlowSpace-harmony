@@ -280,7 +280,7 @@ export struct MindMapCanvas {
     this.selectAt(x, y);
   }
 
-  private gesturePoint(event: GestureEvent): { x: number; y: number } {
+  private gesturePoint(event: GestureEvent): MindMapPosition {
     const fingers = event.fingerList;
     if (fingers !== undefined && fingers.length > 0) {
       return { x: fingers[0].localX, y: fingers[0].localY };
@@ -288,7 +288,7 @@ export struct MindMapCanvas {
     return { x: this.viewportWidth / 2, y: this.viewportHeight / 2 };
   }
 
-  private gestureCenter(event: GestureEvent): { x: number; y: number } {
+  private gestureCenter(event: GestureEvent): MindMapPosition {
     const fingers = event.fingerList;
     if (fingers !== undefined && fingers.length > 0) {
       let x: number = 0;
