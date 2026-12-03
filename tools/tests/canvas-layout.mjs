@@ -238,7 +238,7 @@ function attachHost(c) {
   return state;
 }
 
-test('500-node painting uses cached parent index and palette, including selected semantic colors',()=>{
+test('500-node painting uses cached parent index and palette, including selected semantic colors',async()=>{
   globalThis.$r=resource=>resource;
   try {
     const c=controller(document(500)); c.ready=true; c.context=recordingContext(); const host=attachHost(c);
@@ -250,6 +250,7 @@ test('500-node painting uses cached parent index and palette, including selected
     const dots=c.context.calls.filter(call=>call.kind==='dot').length;
     assert.ok(dots>0&&dots<1000,'grid work must scale with viewport rather than scene size');
     c.beginPan(); c.updatePan(30,-20);
+    await new Promise(resolve=>setTimeout(resolve,1));
     assert.equal(c.nodeIndex,index); assert.equal(gets,1000); assert.equal(host.reads,8);
   } finally {delete globalThis.$r;}
 });
@@ -356,262 +357,107 @@ test('collapsed disclosure badge shows the hidden descendant count', () => {
   } finally { delete globalThis.$r; }
 });
 
-function projectedFits(c) {
-  const p = c.projection();
-  for (const node of c.scene.nodes) {
-    const item = c.projectNode(node, p);
-    const left = (item.x - item.width / 2) * c.zoom + c.panX;
-    const top = (item.y - item.height / 2) * c.zoom + c.panY;
-    const right = (item.x + item.width / 2) * c.zoom + c.panX;
-    const bottom = (item.y + item.height / 2) * c.zoom + c.panY;
-    assert.ok(left >= -1e-6 && top >= -1e-6 && right <= c.viewportWidth + 1e-6 && bottom <= c.viewportHeight + 1e-6,
-      `3D fit clips ${node.id}: ${[left, top, right, bottom]} in ${c.viewportWidth}×${c.viewportHeight}`);
-  }
-}
-
-test('centered layout puts the root at the scene center, splits branches both ways and keeps cards apart', () => {
-  for (const count of [10, 200, 500]) {
-    const doc = document(count);
-    const scene = layoutMap(doc, 'center');
-    const root = scene.nodes.find(node => node.id === doc.rootId);
-    assert.ok(Math.abs(root.x + root.width / 2 - scene.width / 2) < 1e-6, 'root should be horizontally centered');
-    assert.ok(Math.abs(root.y + root.height / 2 - scene.height / 2) < 1e-6, 'root should be vertically centered');
-    assertNoOverlap(scene);
-    if (count === 10) {
-      const children = scene.nodes.filter(node => node.parentId === doc.rootId);
-      const rootCenter = root.x + root.width / 2;
-      assert.ok(children.some(node => node.x + node.width / 2 > rootCenter), 'some branches grow right');
-      assert.ok(children.some(node => node.x + node.width / 2 < rootCenter), 'some branches grow left');
-    }
-  }
+test('free positions override the automatic layout and expand the scene bounds', () => {
+  const doc = document(10);
+  doc.placement = 'free';
+  doc.positions = {};
+  const root = doc.nodes[0];
+  const branch = doc.nodes[1];
+  doc.positions[root.id] = { x: 400, y: 300 };
+  doc.positions[branch.id] = { x: 700, y: 500 };
+  const scene = layoutMap(doc);
+  const rootBox = scene.nodes.find(node => node.id === root.id);
+  const branchBox = scene.nodes.find(node => node.id === branch.id);
+  assert.equal(rootBox.x, 400);
+  assert.equal(rootBox.y, 300);
+  assert.equal(branchBox.x, 700);
+  assert.equal(branchBox.y, 500);
+  assert.ok(scene.width >= 700 + branchBox.width);
+  assert.ok(scene.height >= 500 + branchBox.height);
 });
 
-test('3D orbits around the centered root at the identity orientation', () => {
-  const c = new MindMapCanvas();
-  c.document = document(10);
-  c.viewMode = '3d';
-  c.setOrientation(0, 0);
-  c.rebuildScene();
-  const root = c.scene.nodes.find(node => node.id === c.document.rootId);
-  const projected = c.projectNode(root, c.projection());
-  assert.ok(Math.abs(projected.x) < 1e-6 && Math.abs(projected.y) < 1e-6,
-    'root should sit at the orbit origin');
+test('user zoom is clamped between 0.1% and 300%', () => {
+  const c = controller(document(10));
+  c.setZoom(0.00001);
+  assert.equal(c.zoom, 0.001);
+  c.setZoom(99);
+  assert.equal(c.zoom, 3);
 });
 
-test('3D projection recedes deeper levels at the identity orientation', () => {
-  const c = new MindMapCanvas();
-  c.document = document(20);
-  c.viewMode = '3d';
-  c.setOrientation(0, 0);
-  c.rebuildScene();
-  const p = c.projection();
-  const root = c.projectNode(c.scene.nodes[0], p);
-  const child = c.projectNode(c.scene.nodes.find(node => node.depth === 1), p);
-  const leaf = c.projectNode(c.scene.nodes.find(node => node.depth === 2), p);
-  assert.ok(root.scale > child.scale && child.scale > leaf.scale, 'deeper cards should appear smaller');
-  assert.ok(root.scale <= 1.4 && leaf.scale > 0.35, 'projection should stay legible');
+test('setZoomAt keeps the map point under the anchor fixed', () => {
+  const c = controller(document(10));
+  const anchorX = 100, anchorY = 80;
+  const before = { zoom: c.zoom, panX: c.panX, panY: c.panY };
+  const mapX = (anchorX - before.panX) / before.zoom;
+  const mapY = (anchorY - before.panY) / before.zoom;
+  c.setZoomAt(before.zoom * 2, anchorX, anchorY);
+  assert.ok(Math.abs(c.zoom - before.zoom * 2) < 1e-9);
+  assert.ok(Math.abs((anchorX - c.panX) / c.zoom - mapX) < 1e-6, 'x anchor drifted');
+  assert.ok(Math.abs((anchorY - c.panY) / c.zoom - mapY) < 1e-6, 'y anchor drifted');
 });
 
-test('trackball drag rotates the scene on any axis and keeps the projection finite', () => {
-  const c = new MindMapCanvas();
-  c.document = document(20);
-  c.viewMode = '3d';
-  c.setOrientation(0, 0);
-  c.rebuildScene();
-  const node = c.scene.nodes.find(item => item.depth === 1);
-  const flat = c.projectNode(node, c.projection());
-  const start = c.rotation.slice();
-  c.beginRotate();
-  c.updateRotate(100, 0);
-  const horizontal = c.rotation.slice();
-  assert.notDeepEqual(horizontal, start, 'horizontal drag should change orientation');
-  c.beginRotate();
-  c.updateRotate(0, 100);
-  const vertical = c.rotation.slice();
-  assert.notDeepEqual(vertical, horizontal, 'vertical drag should change orientation differently');
-  const rotated = c.projectNode(node, c.projection());
-  assert.notEqual(rotated.x, flat.x);
-  assert.notEqual(rotated.y, flat.y);
-  assert.notEqual(rotated.scale, flat.scale);
-  assert.ok(Number.isFinite(rotated.x) && Number.isFinite(rotated.y) && rotated.scale > 0.2);
+test('pinch scales around the gesture midpoint and respects the zoom range', () => {
+  const c = controller(document(10));
+  const anchorX = 120, anchorY = 140;
+  const before = { zoom: c.zoom, panX: c.panX, panY: c.panY };
+  const mapX = (anchorX - before.panX) / before.zoom;
+  const mapY = (anchorY - before.panY) / before.zoom;
+  c.beginPinch(anchorX, anchorY);
+  c.updatePinch(2, anchorX, anchorY);
+  assert.ok(Math.abs(c.zoom / before.zoom - 2) < 1e-9);
+  assert.ok(Math.abs((anchorX - c.panX) / c.zoom - mapX) < 1e-6, 'x midpoint drifted');
+  assert.ok(Math.abs((anchorY - c.panY) / c.zoom - mapY) < 1e-6, 'y midpoint drifted');
+  c.beginPinch(anchorX, anchorY);
+  c.updatePinch(10000, anchorX, anchorY);
+  assert.equal(c.zoom, 3);
 });
 
-for (const width of [320, 360, 480]) {
-  test(`3D fit includes every projected 200/500 node card in ${width}vp`, () => {
-    const angles = [
-      { yaw: -0.35, pitch: 0.35 },
-      { yaw: 1.1, pitch: 0.7 },
-      { yaw: -1.2, pitch: -0.6 },
-      { yaw: 2.4, pitch: 1.4 },
-    ];
-    for (const count of [200, 500]) for (const orientation of ['right', 'down']) for (const angle of angles) {
-      const c = new MindMapCanvas();
-      c.document = document(count, orientation);
-      c.viewMode = '3d';
-      c.setOrientation(angle.yaw, angle.pitch);
-      c.rebuildScene();
-      c.viewportWidth = width;
-      c.viewportHeight = 440;
-      c.fit();
-      projectedFits(c);
-    }
-  });
-}
-
-test('3D selectAt chooses the projected card after trackball rotation and ignores empty space', () => {
-  const c = new MindMapCanvas();
-  c.document = document(200);
-  c.viewMode = '3d';
-  c.setOrientation(0.75, 0.5);
-  c.rebuildScene();
-  c.viewportWidth = 360;
-  c.viewportHeight = 440;
-  c.fit();
-  let selected = '';
-  c.onSelect = id => { selected = id; };
-  const p = c.projection();
-  for (const index of [0, 1, 50, 199]) {
-    const node = c.scene.nodes[index];
-    const item = c.projectNode(node, p);
-    selected = '';
-    c.selectAt(item.x * c.zoom + c.panX, item.y * c.zoom + c.panY);
-    assert.equal(selected, node.id);
-  }
-  selected = 'unchanged';
-  c.selectAt(-1e9, -1e9);
-  assert.equal(selected, 'unchanged');
+test('double tap zooms to 200% around the tap and fits again when zoomed in', () => {
+  const c = controller(document(10));
+  const fitted = c.zoom;
+  const tapX = 100, tapY = 90;
+  const mapX = (tapX - c.panX) / c.zoom;
+  c.doubleTapZoom(tapX, tapY);
+  assert.ok(Math.abs(c.zoom - 2) < 1e-9);
+  assert.ok(Math.abs((tapX - c.panX) / c.zoom - mapX) < 1e-6, 'double tap anchor drifted');
+  c.doubleTapZoom(tapX, tapY);
+  assert.ok(Math.abs(c.zoom - fitted) < 1e-9);
 });
 
-test('3D default rotation keeps the ten-node example cards from intersecting', () => {
-  const example = JSON.parse(readFileSync(join(root, 'entry/src/main/resources/rawfile/example-mindmap.json'), 'utf8')).document;
-  const c = new MindMapCanvas();
-  c.document = example;
-  c.viewMode = '3d';
-  c.rebuildScene();
-  const p = c.projection();
-  const items = c.scene.nodes.map(node => c.projectNode(node, p));
-  for (let i = 0; i < items.length; i++) {
-    const a = items[i];
-    for (let j = i + 1; j < items.length; j++) {
-      const b = items[j];
-      const overlapX = Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2);
-      const overlapY = Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2);
-      assert.ok(overlapX <= 1 || overlapY <= 1, `3D cards overlap: ${a.node.id} and ${b.node.id}`);
-    }
-  }
+test('dragging a node moves its subtree and returns the positions to commit', () => {
+  const c = controller(document(10));
+  c.zoom = 1; c.panX = 0; c.panY = 0;
+  const branch = c.scene.nodes.find(node => node.id === 'n1');
+  const child = c.scene.nodes.find(node => node.parentId === 'n1');
+  const start = { x: branch.x, y: branch.y };
+  const childStart = { x: child.x, y: child.y };
+  assert.equal(c.beginNodeDragAt(start.x + 5, start.y + 5), true);
+  c.updateNodeDrag(60, 30);
+  const positions = c.endNodeDrag();
+  assert.ok(positions, 'drag must return positions');
+  assert.equal(positions['n1'].x, Math.round(start.x + 60));
+  assert.equal(positions['n1'].y, Math.round(start.y + 30));
+  assert.equal(positions[child.id].x, Math.round(childStart.x + 60));
+  assert.equal(positions[child.id].y, Math.round(childStart.y + 30));
+  assert.equal(c.beginNodeDragAt(-500, -500), false);
 });
 
-test('an overlapping selected card is painted and hit above nearer cards', () => {
-  globalThis.$r = value => value;
-  try {
-    const c = controller(document(3));
-    c.viewMode = '3d';
-    c.refreshViewMode();
-    c.selectedNodeId = c.scene.nodes[1].id;
-    c.projectNode = node => ({ node, x: 120, y: 120, width: 100, height: 44, scale: 1,
-      z: node.id === c.selectedNodeId ? 20 : 0 });
-    c.ready = true;
-    c.context = recordingContext();
-    attachHost(c);
-    c.paint();
-    assert.equal(c.context.calls.filter(call => call.kind === 'text').at(-1).text,
-      c.scene.nodes[1].lines.at(-1));
-    let selected = '';
-    c.onSelect = id => { selected = id; };
-    c.selectAt(120 * c.zoom + c.panX, 120 * c.zoom + c.panY);
-    assert.equal(selected, c.selectedNodeId);
-  } finally { delete globalThis.$r; }
-});
-
-test('trackball rotation stays finite at extreme drags, cancels cleanly and reset restores the fitted default', () => {
-  const c = controller(document(200));
-  c.viewMode = '3d';
-  c.refreshViewMode();
-  const defaultRotation = c.rotation.slice();
-  c.beginRotate();
-  c.updateRotate(120, -60);
-  assert.notDeepEqual(c.rotation, defaultRotation);
-  c.beginRotate();
-  c.updateRotate(0, 100000);
-  assert.ok(c.rotation.every(Number.isFinite));
-  c.beginRotate();
-  c.updateRotate(100000, 100000);
-  assert.ok(c.rotation.every(Number.isFinite));
-  c.beginRotate();
-  const saved = c.rotation.slice();
-  c.updateRotate(50, 50);
-  c.cancelRotate();
-  assert.deepEqual(c.rotation, saved);
-  c.resetView();
-  assert.deepEqual(c.rotation, defaultRotation);
-  assert.equal(c.needsFit, false);
-  projectedFits(c);
-});
-
-test('3D painting draws extruded cards, shadows and the accent branch path', () => {
-  globalThis.$r = value => value;
-  try {
-    const c = controller(document(20));
-    c.viewMode = '3d';
-    c.refreshViewMode();
-    c.ready = true;
-    c.context = recordingContext();
-    attachHost(c);
-    c.selectedNodeId = 'n1';
-    c.refreshSelection();
-    c.paint();
-    const fills = c.context.calls.filter(call => call.kind === 'fill');
-    const strokes = c.context.calls.filter(call => call.kind === 'stroke');
-    assert.ok(fills.some(call => /rgba\(16,\s*17,\s*20/.test(call.color)),
-      'cards should cast a soft shadow');
-    assert.ok(fills.filter(call => call.color.toUpperCase() === '#ECECFA').length >= 2,
-      'selected top face and its extrusion should both be drawn');
-    assert.ok(strokes.some(call => call.color.toUpperCase() === '#5354C7' && call.width > 1),
-      'the selected branch should still use the accent connector');
-  } finally { delete globalThis.$r; }
-});
-
-test('3D painting draws all 500 cards without scanning the document per node', t => {
-  globalThis.$r = value => value;
-  try {
-    const c = controller(document(500));
-    c.viewMode = '3d';
-    c.refreshViewMode();
-    c.ready = true;
-    c.context = recordingContext();
-    attachHost(c);
-    c.selectedNodeId = '';
-    const start = performance.now();
-    c.paint();
-    t.diagnostic(`Node-only 3D paint method for 500 cards: ${(performance.now() - start).toFixed(3)} ms; not device FPS evidence.`);
-    assert.ok(c.context.calls.filter(call => call.kind === 'text').length >= 500);
-    assert.ok(c.context.calls.filter(call => call.kind === 'fill').length >= 500);
-  } finally { delete globalThis.$r; }
-});
-
-test('switching between 2D and 3D refits the visible map', () => {
-  const c = new MindMapCanvas();
-  c.document = document(200, 'right');
-  c.rebuildScene();
-  c.viewportWidth = 360;
-  c.viewportHeight = 440;
-  c.ready = true;
-  c.paint = () => {};
-  c.fit();
-  c.setZoom(0.5);
-  c.panX = -300;
-  c.viewMode = '3d';
-  c.refreshViewMode();
-  assert.equal(c.needsFit, false);
-  projectedFits(c);
-  c.viewMode = '2d';
-  c.refreshViewMode();
-  for (const node of c.scene.nodes) {
-    const left = node.x * c.zoom + c.panX;
-    const top = node.y * c.zoom + c.panY;
-    const right = (node.x + node.width) * c.zoom + c.panX;
-    const bottom = (node.y + node.height) * c.zoom + c.panY;
-    assert.ok(left >= -1e-6 && top >= -1e-6 && right <= c.viewportWidth + 1e-6 && bottom <= c.viewportHeight + 1e-6,
-      `2D refit clips ${node.id}`);
-  }
+test('a neighbouring node is pushed aside during the drag, not only on release', () => {
+  const c = controller(document(10));
+  c.zoom = 1; c.panX = 0; c.panY = 0;
+  const dragged = c.scene.nodes.find(node => node.id === 'n1');
+  const neighbour = c.scene.nodes.find(node => node.id === 'n2');
+  const neighbourStart = { x: neighbour.x, y: neighbour.y };
+  const offsetX = neighbour.x - dragged.x;
+  const offsetY = neighbour.y - dragged.y;
+  assert.equal(c.beginNodeDragAt(dragged.x + 5, dragged.y + 5), true);
+  c.updateNodeDrag(offsetX, offsetY);
+  const pushed = c.scene.nodes.find(node => node.id === 'n2');
+  const first = Math.hypot(pushed.x - neighbourStart.x, pushed.y - neighbourStart.y);
+  assert.ok(first > 1, 'the neighbour should move while the pointer is still down');
+  c.updateNodeDrag(offsetX, offsetY);
+  const pushedAgain = c.scene.nodes.find(node => node.id === 'n2');
+  const second = Math.hypot(pushedAgain.x - neighbourStart.x, pushedAgain.y - neighbourStart.y);
+  assert.ok(second > first + 0.5, 'repeated frames should keep easing the neighbour out');
+  c.endNodeDrag();
 });

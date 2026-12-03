@@ -19,13 +19,16 @@ for (const name of ['HomePage', 'DIYPage', 'LibraryPage', 'ProfilePage']) {
   assert.ok(entry.includes(name + '({'), `未接入页面 ${name}`);
 }
 const diy = read(join(root, 'entry/src/main/ets/ui/DIYPage.ets'));
-assert.ok(diy.includes('viewMode: this.canvasMode'), 'DIY 未把 2D/3D 模式传给画布');
-assert.ok(diy.includes("@Local canvasMode: string = '2d'"), 'DIY 缺少 2D/3D 视图状态');
 const canvas = read(join(root, 'entry/src/main/ets/canvas/MindMapCanvas.ets'));
-assert.ok(canvas.includes("@Param viewMode: string = '2d'"), '画布缺少 viewMode 参数');
-assert.ok(canvas.includes('paint3D('), '画布缺少 3D 绘制入口');
-assert.ok(canvas.includes('beginRotate('), '画布缺少 3D 旋转手势');
-assert.ok(diy.includes('resetViewSignal: this.resetViewSignal'), 'DIY 未接入 3D 复位');
+const layout = read(join(root, 'entry/src/main/ets/canvas/MapLayout.ets'));
+assert.ok(!diy.includes('canvasMode') && !diy.includes('2D / 3D'), 'DIY 仍保留 3D 视图开关');
+assert.ok(!canvas.includes('paint3D(') && !canvas.includes('beginRotate('), '画布仍保留 3D 绘制');
+assert.ok(!layout.includes('layoutCentered'), '布局仍保留 3D 居中模式');
+assert.ok(diy.includes('onMoveNodes: (positions: Record<string, MindMapPosition>)'), 'DIY 未接入节点拖拽落点');
+assert.ok(canvas.includes('beginNodeDragAt(') && canvas.includes('updateNodeDrag('), '画布缺少 2D 节点拖拽');
+assert.ok(canvas.includes('updatePinch(') && canvas.includes('doubleTapZoom('), '画布缺少双指缩放或双击');
+assert.ok(canvas.includes('clampZoom('), '画布缺少缩放范围限制');
+assert.ok(layout.includes('applyFreePositions('), '布局未读取自由坐标');
 assert.ok(diy.includes('用自然语言生成或修改导图'), 'DIY 缺少自然语言输入入口');
 assert.ok(diy.includes("requestFocus('chat-input')"), 'DIY 对话输入未自动聚焦');
 const build = read(join(root, 'build-profile.json5'));

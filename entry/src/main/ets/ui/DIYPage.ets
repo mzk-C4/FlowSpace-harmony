@@ -1,5 +1,5 @@
 import { NodeStudy, decodeStudyNote, encodeStudyNote } from '../learning/NodeLearning';
-import { createDocument, EditorAction, MindMapDocument, MindMapNode, ChatMessage } from '../domain/MindMap';
+import { createDocument, EditorAction, MindMapDocument, MindMapNode, MindMapPosition, ChatMessage } from '../domain/MindMap';
 import { appSymbol, IconButton } from './Controls';
 import { MindMapCanvas } from '../canvas/MindMapCanvas';
 
@@ -46,8 +46,6 @@ export struct DIYPage {
   @Local focusSignal: number = 0;
   @Local zoomSignal: number = 0;
   @Local zoomPercent: number = 100;
-  @Local canvasMode: string = '2d';
-  @Local resetViewSignal: number = 0;
   @Local formError: string = '';
   private editingId: string = '';
   private editingStudy: NodeStudy | null = null;
@@ -446,15 +444,18 @@ export struct DIYPage {
       this.feedback()
       Stack({ alignContent: Alignment.BottomEnd }) {
         MindMapCanvas({ document: this.document, selectedNodeId: this.node().id, fitSignal: this.fitSignal, focusSignal: this.focusSignal,
-          appearance: this.appearance, viewMode: this.canvasMode, zoomSignal: this.zoomSignal,
-          resetViewSignal: this.resetViewSignal, onSelect: (id: string) => { this.onSelect(id); },
+          appearance: this.appearance, zoomSignal: this.zoomSignal,
+          onSelect: (id: string) => { this.onSelect(id); },
           onToggle: (id: string) => { this.send('toggle', '', '', '', id); },
-          onZoom: (value: number) => { this.zoomPercent = value; } })
+          onZoom: (value: number) => { this.zoomPercent = value; },
+          onMoveNodes: (positions: Record<string, MindMapPosition>) => {
+            this.onAction({ kind: 'canvas', nodeId: '', parentId: '', text: '', note: '', positions: positions });
+          } })
         if (this.document.nodes.length === 1 && !this.candidateSummary && !this.busy) {
           Column() {
             Column({ space: 4 }) {
               Text('从根节点开始').fontSize(15).fontWeight(FontWeight.Medium).fontColor($r('app.color.fs_text'))
-              Text('用下方自然语言输入生成第一张导图，或点选节点后用 ＋ 添加分支；右下角切换 2D / 3D。')
+              Text('用下方自然语言输入生成第一张导图，或点选节点后用 ＋ 添加分支；拖动节点可自由摆放。')
                 .fontSize(13).lineHeight(19).fontColor($r('app.color.fs_muted')).maxLines(2)
             }.alignItems(HorizontalAlign.Start).padding(14).borderRadius(14)
               .backgroundColor($r('app.color.fs_surface')).border({ width: 0.5, color: $r('app.color.fs_border') })
@@ -462,25 +463,12 @@ export struct DIYPage {
             .hitTestBehavior(HitTestMode.None)
         }
         Row({ space: 0 }) {
-          Button(this.canvasMode === '3d' ? '3D' : '2D', { type: ButtonType.Normal })
-            .width(44).height(44).padding(0).fontSize(12).fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.fs_accent'))
-            .backgroundColor(this.canvasMode === '3d' ? $r('app.color.fs_soft') : Color.Transparent)
-            .borderRadius(22).accessibilityText('切换二维或三维视图')
-            .onClick(() => { this.canvasMode = this.canvasMode === '3d' ? '2d' : '3d'; })
-          Divider().vertical(true).height(20).color($r('app.color.fs_border'))
           IconButton({ icon: $r('sys.symbol.minus'), label: '缩小画布', onActivate: () => { this.zoomSignal--; } })
           Text(this.zoomPercent === 0 ? '<0.1%' : this.zoomPercent + '%').fontSize(12).fontColor($r('app.color.fs_muted'))
             .constraintSize({ minWidth: 34 }).textAlign(TextAlign.Center)
           IconButton({ icon: $r('sys.symbol.plus'), label: '放大画布', onActivate: () => { this.zoomSignal++; } })
           Divider().vertical(true).height(20).color($r('app.color.fs_border'))
           IconButton({ icon: $r('sys.symbol.scope'), label: '适应画布', onActivate: () => { this.fitSignal++; } })
-          if (this.canvasMode === '3d') {
-            Divider().vertical(true).height(20).color($r('app.color.fs_border'))
-            Button('复位', { type: ButtonType.Normal }).width(44).height(44).padding(0).fontSize(11)
-              .fontColor($r('app.color.fs_accent')).backgroundColor(Color.Transparent).borderRadius(22)
-              .accessibilityText('重置三维视角').onClick(() => { this.resetViewSignal++; })
-          }
         }.borderRadius(22).backgroundColor($r('app.color.fs_surface'))
           .border({ width: 0.5, color: $r('app.color.fs_border') }).margin(12)
       }.width('100%').layoutWeight(1).clip(true)

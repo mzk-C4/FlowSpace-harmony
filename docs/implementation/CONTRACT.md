@@ -19,9 +19,9 @@
 
 ## 存储/命令合同
 
-domain/DocumentSession.ets 导出 DocumentSession，constructor(doc:MindMapDocument)；document:MindMapDocument；canUndo():boolean；canRedo():boolean；addNode(parentId,text):string；addSibling(nodeId,text):string；editNode(nodeId,text,note):void；removeNode(nodeId):void；moveNode(nodeId,parentId):void；toggleCollapsed(nodeId):void；setLayout(layout):void；rename(title):void；applyCandidate(candidate:GenerationCandidate):void；undo():void；redo():void。每次图修改（包括撤销）revision单调加一；校验根/循环/重复ID/500节点/8层；失败抛Error且原图不变；AI仅当前revision可应用，一次撤销单元。另导出 validateDocument(doc):void。
+domain/DocumentSession.ets 导出 DocumentSession，constructor(doc:MindMapDocument)；document:MindMapDocument；canUndo():boolean；canRedo():boolean；addNode(parentId,text):string；addSibling(nodeId,text):string；editNode(nodeId,text,note):void；removeNode(nodeId):void；moveNode(nodeId,parentId):void；moveNodes(positions):void；toggleCollapsed(nodeId):void；setLayout(layout):void；rename(title):void；applyCandidate(candidate:GenerationCandidate):void；undo():void；redo():void。每次图修改（包括撤销）revision单调加一；校验根/循环/重复ID/500节点/8层；失败抛Error且原图不变；AI仅当前revision可应用，一次撤销单元。另导出 validateDocument(doc):void。
 
-网页自由摆放与 3D 关系图使用可选字段 `placement?: 'auto' | 'free'`、`positions?: Record<nodeId,{x:number,y:number}>` 和 `links?: {from,to,label}[]`。坐标范围 ±100000，节点 ID 必须存在。关系最多 500 条，允许跨分支，禁止自环，标签最长 40 字。缺少字段的旧文档按自动布局打开。鸿蒙版按树形布局绘制，跨端备份保留这些字段。网关只将导图内容发给模型，组装候选时随保留节点恢复其坐标和关系。
+网页与原生自由摆放画布使用可选字段 `placement?: 'auto' | 'free'`、`positions?: Record<nodeId,{x:number,y:number}>`、`links?: {from,to,label}[]` 和 `bends?: Record<'from>to',{x:number,y:number}>`（连线中点相对直线的偏移）。坐标范围 ±100000，节点 ID 必须存在。关系最多 500 条，允许跨分支，禁止自环，标签最长 40 字。缺少字段的旧文档按自动布局打开。原生画布在 `placement:'free'` 时读取坐标并允许拖动，跨端备份保留这些字段。网关只将导图内容发给模型，组装候选时随保留节点恢复其坐标和关系。
 
 storage/DocumentRepository.ets 导出单例 documentRepository：initialize(context:common.UIAbilityContext):Promise<void>; list(query:string=''):Promise<DocumentSummary[]>; get(id:string):Promise<MindMapDocument|null>; save(doc):Promise<void>; delete(id):Promise<void>; loadSettings():Promise<AppSettings>; saveSettings(settings):Promise<void>。新 mindmaps.db，RelationalStore，串行保存避免逆序覆盖；保存时文档和恢复快照事务一致。存储失败抛错。导入非法JSON不可保存。
 
